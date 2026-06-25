@@ -5,6 +5,7 @@ run:
 # Automatic setup of the project
 setup:
   uv sync
+  uv run pre-commit install
 
 [group("format")]
 format:
