@@ -1,0 +1,11 @@
+# Launch the server in DEV mode
+run:
+  uv run fastapi dev
+
+# Automatic setup of the project
+setup:
+  uv sync
+
+[group("format")]
+format:
+  uv format
