@@ -2,6 +2,10 @@
 run:
   uv run fastapi dev
 
+# Launches posting with the example requests
+requests:
+  uv run posting --collection ./docs/requests/
+
 # Automatic setup of the project
 setup:
   uv sync

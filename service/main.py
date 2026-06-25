@@ -1,8 +1,11 @@
+from dataclasses import asdict
 from fastapi import FastAPI
+
+from models.request import Portfolio
 
 app = FastAPI()
 
 
-@app.get("/")
-def read_root():
-    return {"Hello": "World"}
+@app.post("/portfolio")
+def create_portfolio(portfolio: Portfolio):
+    return asdict(portfolio)
