@@ -1,4 +1,4 @@
-from app.routers.models.request import Portfolio
+from .models.portfolio import Portfolio
 
 
 class Database:

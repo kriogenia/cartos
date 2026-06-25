@@ -6,8 +6,9 @@ body:
   content: |-
     {
       "name": "test",
-      "creation_date": "2026-06-26",
-      "currency": "EUR"
+      "creation_date": "2025-07-14",
+      "currency": "EUR",
+      "amount": 5000
     }
   content_type: application/json
 headers:
