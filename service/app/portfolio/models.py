@@ -1,6 +1,7 @@
 from datetime import date
 from decimal import Decimal
 from enum import StrEnum
+from functools import cached_property
 from typing import Literal
 
 from app.portfolio.entries.models import Entry, EntryCreate, EntryType
@@ -54,16 +55,29 @@ class Portfolio(PortfolioBase, table=True):
 class PortfolioPublic(PortfolioBase):
     entries: list[Entry] = Field(default_factory=list, exclude=True)
 
-    @property
-    @computed_field
+    @computed_field  # type: ignore[misc]
+    @cached_property
     def amount(self) -> Decimal | Literal[0]:
         entries = sorted(self.entries, key=lambda e: e.date, reverse=True)
         return next((e.amount for e in entries if e.type == EntryType.VALUE), 0)
 
+    @computed_field  # type: ignore[misc]
+    @cached_property
+    def contributed(self) -> Decimal:
+        return Decimal(
+            sum(e.amount for e in self.entries if e.type == EntryType.CONTRIBUTION)
+        )
+
+    @computed_field  # type: ignore[misc]
     @property
+    def profit(self) -> Decimal:
+        return self.amount - self.contributed
+
     @computed_field
-    def contributed(self) -> Decimal | Literal[0]:
-        return sum(e.amount for e in self.entries if e.type == EntryType.CONTRIBUTION)
+    def profit_percent(self) -> float | None:
+        if self.contributed == 0:
+            return None
+        return round(float(self.profit * 100 / self.contributed), 2)
 
 
 class PortfolioCreate(PortfolioBase):
