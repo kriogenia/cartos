@@ -2,13 +2,15 @@ from fastapi import APIRouter
 
 from app.dependencies import SessionDep
 
-from .schemas import CreatePortfolio
-from .service import new_portfolio
+from .models import Portfolio, PortfolioCreate, PortfolioPublic
 
 router = APIRouter(prefix="/v1/portfolio")
 
 
-@router.post(path="")
-def create_portfolio(dto: CreatePortfolio, session: SessionDep):
-    portfolio = new_portfolio(session, dto)
+@router.post(path="", response_model=PortfolioPublic)
+def create_portfolio(dto: PortfolioCreate, session: SessionDep):
+    portfolio = Portfolio.model_validate(dto)
+    session.add(portfolio)
+    session.commit()
+    session.refresh(portfolio)
     return portfolio

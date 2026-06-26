@@ -2,6 +2,10 @@
 run:
   uv run fastapi dev
 
+# Prunes the database to start anew
+prune:
+  rm -f database.db
+
 # Launches posting with the example requests
 requests:
   uv run posting --collection ./docs/requests/
