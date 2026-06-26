@@ -4,7 +4,7 @@ from enum import StrEnum
 from functools import cached_property
 from typing import Literal
 
-from app.portfolio.entries.models import Entry, EntryCreate, EntryType
+from app.portfolio.entries.models import Entry, EntryType
 from app.util import today
 from pydantic import computed_field
 from sqlmodel import Field, Relationship, SQLModel
@@ -29,27 +29,43 @@ class Portfolio(PortfolioBase, table=True):
             (e for e in self.entries if e.date == date and e.type == type), None
         )
 
-    def contribute(self, dto: EntryCreate) -> Entry | None:
-        return self._append_entry(EntryType.CONTRIBUTION, dto)
+    def contribute(
+        self, date: date, amount: Decimal, description: str | None = None
+    ) -> Entry:
+        return self._append_entry(EntryType.CONTRIBUTION, date, amount, description)
 
-    def charge(self, dto: EntryCreate) -> Entry | None:
-        return self._append_entry(EntryType.CHARGE, dto)
+    def charge(
+        self, date: date, amount: Decimal, description: str | None = None
+    ) -> Entry:
+        return self._append_entry(EntryType.CHARGE, date, amount, description)
 
-    def set_amount(self, dto: EntryCreate) -> Entry | None:
-        return self._append_entry(EntryType.VALUE, dto)
+    def set_amount(
+        self, date: date, amount: Decimal, description: str | None = None
+    ) -> Entry:
+        return self._append_entry(EntryType.VALUE, date, amount, description)
 
-    def _append_entry(self, type: EntryType, dto: EntryCreate) -> Entry | None:
-        old_entry = self.get_entry(dto.date, type)
+    def _append_entry(
+        self,
+        type: EntryType,
+        date: date,
+        amount: Decimal,
+        description: str | None = None,
+    ) -> Entry:
+        old_entry = self.get_entry(date, type)
         if old_entry:
-            prev_entry = old_entry.model_copy()
-            old_entry.amount = dto.amount
-            return prev_entry
+            old_entry.amount = amount
+            return old_entry
 
-        base = {"type": type, "portfolio_name": self.name}
-        entry = Entry.model_validate(dto.model_dump() | base)
+        entry = Entry(
+            date=date,
+            type=type,
+            amount=amount,
+            description=description,
+            portfolio_name=self.name,
+        )
 
         self.entries.append(entry)
-        return None
+        return entry
 
 
 class PortfolioPublic(PortfolioBase):

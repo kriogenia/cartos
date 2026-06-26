@@ -1,3 +1,5 @@
+from datetime import date
+
 from app.dependencies import SessionDep
 from app.portfolio.entries.models import EntryCreate, EntryPublic
 from app.portfolio.service import get_portfolio
@@ -6,18 +8,14 @@ from fastapi import APIRouter, HTTPException
 router = APIRouter(prefix="/v1/portfolio/{portfolio_name}")
 
 
-@router.post(path="/amount", response_model=EntryPublic)
-def post_amount(portfolio_name: str, dto: EntryCreate, session: SessionDep):
+@router.put(path="/amount/{date}", response_model=EntryPublic)
+def post_amount(portfolio_name: str, date: date, dto: EntryCreate, session: SessionDep):
     portfolio = get_portfolio(session, portfolio_name)
     if not portfolio:
         raise HTTPException(status_code=404, detail="Portfolio not found")
 
-    prev_amount = portfolio.set_amount(dto)
+    entry = portfolio.set_amount(date, dto.amount, dto.description)
     session.commit()
-    session.refresh(portfolio)
-
-    entry = EntryPublic.model_validate(dto)
-    if prev_amount:
-        entry.previous_amount = prev_amount.amount
+    session.refresh(entry)
 
     return entry
