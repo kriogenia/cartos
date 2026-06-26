@@ -1,3 +1,4 @@
+from rich import print
 from fastapi import APIRouter
 
 from app.dependencies import SessionDep
@@ -13,4 +14,11 @@ def create_portfolio(dto: PortfolioCreate, session: SessionDep):
     session.add(portfolio)
     session.commit()
     session.refresh(portfolio)
+
+    if dto.amount:
+        portfolio.contribute(dto.amount, dto.creation_date)
+        session.commit()
+        session.refresh(portfolio)
+        print(portfolio.entries)
+
     return portfolio
