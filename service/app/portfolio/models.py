@@ -1,11 +1,14 @@
+import itertools
 from datetime import date
 from decimal import Decimal
 from enum import StrEnum
 from functools import cached_property
+from itertools import pairwise
 from typing import Literal
 
 from pydantic import computed_field
 from sqlmodel import Field, Relationship, SQLModel
+from textual.reactive import var
 
 from app.portfolio.entries.models import Entry, EntryType
 from app.util import today
@@ -91,10 +94,17 @@ class PortfolioPublic(PortfolioBase):
         return self.amount - self.contributed
 
     @computed_field
-    def profit_percent(self) -> float | None:
+    def profit_percent(self) -> Decimal | None:
         if self.contributed == 0:
             return None
-        return round(float(self.profit * 100 / self.contributed), 2)
+        result = Decimal(self.profit * 100 / self.contributed)
+        return round(result, 2)
+
+    @computed_field
+    def average_variance(self) -> Decimal:
+        variances = [e2.amount - e1.amount for e1, e2 in pairwise(self.entries)]
+        result = sum(variances) / Decimal(len(variances))
+        return round(result, 2)
 
 
 class PortfolioCreate(PortfolioBase):
