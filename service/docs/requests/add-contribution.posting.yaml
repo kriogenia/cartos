@@ -1,0 +1,13 @@
+name: Add contribution
+description: Add a new contribution in a specific date
+method: PUT
+url: http://localhost:8000/v1/portfolio/test/contribution/2025-12-03
+body:
+  content: |-
+    {
+      "amount": 5123
+    }
+  content_type: application/json
+headers:
+- name: content-type
+  value: application/json

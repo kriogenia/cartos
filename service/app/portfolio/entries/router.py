@@ -1,21 +1,43 @@
 from datetime import date
 
-from app.dependencies import SessionDep
-from app.portfolio.entries.models import EntryCreate, EntryPublic
-from app.portfolio.service import get_portfolio
 from fastapi import APIRouter, HTTPException
+from sqlmodel import Session
+
+from app.dependencies import SessionDep
+from app.portfolio.entries.models import Entry, EntryCreate, EntryPublic, EntryType
+from app.portfolio.service import get_portfolio
 
 router = APIRouter(prefix="/v1/portfolio/{portfolio_name}")
 
 
-@router.put(path="/amount/{date}", response_model=EntryPublic)
-def post_amount(portfolio_name: str, date: date, dto: EntryCreate, session: SessionDep):
+def _add_entry(
+    type: EntryType,
+    portfolio_name: str,
+    date: date,
+    dto: EntryCreate,
+    session: Session,
+) -> Entry:
     portfolio = get_portfolio(session, portfolio_name)
     if not portfolio:
         raise HTTPException(status_code=404, detail="Portfolio not found")
 
-    entry = portfolio.set_amount(date, dto.amount, dto.description)
+    entry = portfolio.add_entry(type, date, dto.amount, dto.description)
     session.commit()
     session.refresh(entry)
 
     return entry
+
+
+@router.put(path="/amount/{date}", response_model=EntryPublic)
+def put_amount(portfolio_name: str, date: date, dto: EntryCreate, session: SessionDep):
+    return _add_entry(EntryType.VALUE, portfolio_name, date, dto, session)
+
+
+@router.put(path="/contribution/{date}", response_model=EntryPublic)
+def put_contr(portfolio_name: str, date: date, dto: EntryCreate, session: SessionDep):
+    return _add_entry(EntryType.CONTRIBUTION, portfolio_name, date, dto, session)
+
+
+@router.put(path="/charge/{date}", response_model=EntryPublic)
+def put_charge(portfolio_name: str, date: date, dto: EntryCreate, session: SessionDep):
+    return _add_entry(EntryType.CHARGE, portfolio_name, date, dto, session)

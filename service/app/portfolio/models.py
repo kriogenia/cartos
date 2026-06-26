@@ -4,10 +4,11 @@ from enum import StrEnum
 from functools import cached_property
 from typing import Literal
 
-from app.portfolio.entries.models import Entry, EntryType
-from app.util import today
 from pydantic import computed_field
 from sqlmodel import Field, Relationship, SQLModel
+
+from app.portfolio.entries.models import Entry, EntryType
+from app.util import today
 
 
 class Currency(StrEnum):
@@ -32,19 +33,19 @@ class Portfolio(PortfolioBase, table=True):
     def contribute(
         self, date: date, amount: Decimal, description: str | None = None
     ) -> Entry:
-        return self._append_entry(EntryType.CONTRIBUTION, date, amount, description)
+        return self.add_entry(EntryType.CONTRIBUTION, date, amount, description)
 
     def charge(
         self, date: date, amount: Decimal, description: str | None = None
     ) -> Entry:
-        return self._append_entry(EntryType.CHARGE, date, amount, description)
+        return self.add_entry(EntryType.CHARGE, date, amount, description)
 
     def set_amount(
         self, date: date, amount: Decimal, description: str | None = None
     ) -> Entry:
-        return self._append_entry(EntryType.VALUE, date, amount, description)
+        return self.add_entry(EntryType.VALUE, date, amount, description)
 
-    def _append_entry(
+    def add_entry(
         self,
         type: EntryType,
         date: date,

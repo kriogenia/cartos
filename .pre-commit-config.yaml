@@ -19,16 +19,10 @@ repos:
     rev: v0.12.0
     hooks:
       - id: ruff-check
-        args: [--fix]
+        args: [--select, I, --fix]
         files: ^service/.*\.py$
 
       - id: ruff-format
-        files: ^service/.*\.py$
-
-  - repo: https://github.com/PyCQA/isort
-    rev: 5.13.2
-    hooks:
-      - id: isort
         files: ^service/.*\.py$
 
   - repo: local
