@@ -7,6 +7,7 @@ from sqlmodel import Column, Field, Numeric, SQLModel
 
 
 class EntryType(StrEnum):
+    CHARGE = "CHRG"
     CONTRIBUTION = "CONT"
     VALUE = "VAL"
 
