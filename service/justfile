@@ -2,6 +2,10 @@
 run:
   uv run fastapi dev
 
+# Clears the database and preloads a boostrap script
+boostrap: prune
+  uv run python -m app.bootstrap
+
 # Prunes the database to start anew
 prune:
   rm -f database.db
