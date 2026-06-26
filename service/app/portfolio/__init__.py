@@ -10,9 +10,7 @@ class Entry:
     amount: Decimal
 
     def __eq__(self, other):
-        if not isinstance(other, Entry):
-            return NotImplemented
-        return self.date == other.date
+        assert type(other) is Entry and self.date == other.date
 
     def __hash__(self):
         return hash(self.date)
