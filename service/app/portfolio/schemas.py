@@ -5,7 +5,7 @@ from dataclasses import dataclass
 
 
 @dataclass
-class Portfolio:
+class CreatePortfolio:
     name: str
     creation_date: datetime
     currency: Literal["EUR"]

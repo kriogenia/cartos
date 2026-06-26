@@ -1,7 +1,7 @@
 name: New Portfolio
 description: Request example of a new portfolio
 method: POST
-url: http://localhost:8000/portfolio
+url: http://localhost:8000/v1/portfolio
 body:
   content: |-
     {

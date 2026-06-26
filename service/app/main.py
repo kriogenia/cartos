@@ -1,6 +1,6 @@
 from fastapi import FastAPI
 
-from app.routers import portfolio
+from app.portfolio.router import router as portfolio
 
 app = FastAPI()
-app.include_router(portfolio.router)
+app.include_router(portfolio)
