@@ -1,0 +1,14 @@
+name: Add amount
+description: Add a new amount in a specific date
+method: POST
+url: http://localhost:8000/v1/portfolio/test/amount
+body:
+  content: |-
+    {
+      "date": "2025-07-14",
+      "amount": 5123
+    }
+  content_type: application/json
+headers:
+- name: content-type
+  value: application/json

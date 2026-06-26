@@ -1,9 +1,7 @@
-from app.portfolio import service
-from fastapi import APIRouter, HTTPException
-
 from app.dependencies import SessionDep
-
-from .models import PortfolioCreate, PortfolioPublic
+from app.portfolio import service
+from app.portfolio.models import PortfolioCreate, PortfolioPublic
+from fastapi import APIRouter, HTTPException
 
 router = APIRouter(prefix="/v1/portfolio")
 
