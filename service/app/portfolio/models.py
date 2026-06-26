@@ -1,9 +1,11 @@
 from datetime import date
 from decimal import Decimal
 from enum import StrEnum
+from typing import Literal
 
 from app.portfolio.entries.models import Entry, EntryCreate, EntryType
 from app.util import today
+from pydantic import computed_field
 from sqlmodel import Field, Relationship, SQLModel
 
 
@@ -50,7 +52,18 @@ class Portfolio(PortfolioBase, table=True):
 
 
 class PortfolioPublic(PortfolioBase):
-    pass
+    entries: list[Entry] = Field(default_factory=list, exclude=True)
+
+    @property
+    @computed_field
+    def amount(self) -> Decimal | Literal[0]:
+        entries = sorted(self.entries, key=lambda e: e.date, reverse=True)
+        return next((e.amount for e in entries if e.type == EntryType.VALUE), 0)
+
+    @property
+    @computed_field
+    def contributed(self) -> Decimal | Literal[0]:
+        return sum(e.amount for e in self.entries if e.type == EntryType.CONTRIBUTION)
 
 
 class PortfolioCreate(PortfolioBase):

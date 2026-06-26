@@ -1,6 +1,6 @@
 name: Read Portfolio
 description: Retrieve portfolio info
-url: http://localhost:8000/v1/portfolio/test
+url: http://localhost:8000/v1/portfolio/moderado
 headers:
 - name: content-type
   value: application/json
