@@ -12,7 +12,7 @@ def post_amount(portfolio_name: str, dto: EntryCreate, session: SessionDep):
     if not portfolio:
         raise HTTPException(status_code=404, detail="Portfolio not found")
 
-    prev_amount = portfolio.set_amount(amount=dto.amount, date=dto.date)
+    prev_amount = portfolio.set_amount(dto)
     session.commit()
     session.refresh(portfolio)
 

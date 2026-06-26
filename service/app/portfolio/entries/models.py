@@ -15,6 +15,7 @@ class EntryType(StrEnum):
 class EntryBase(SQLModel):
     date: datetime.date = Field(default_factory=today)
     amount: Decimal = Field(sa_column=Column(Numeric(10, 2)), decimal_places=2)
+    description: str | None = Field(default=None)
 
 
 class Entry(EntryBase, table=True):
