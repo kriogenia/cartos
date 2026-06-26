@@ -1,5 +1,4 @@
 import datetime
-from app.errors import NotYetPersisted
 from decimal import Decimal
 from enum import StrEnum
 
@@ -15,14 +14,12 @@ class Currency(StrEnum):
 
 
 class PortfolioBase(SQLModel):
-    name: str = Field(index=True)
+    name: str = Field(index=True, primary_key=True)
     creation_date: datetime.date = Field(default_factory=today)
     currency: Currency
 
 
 class Portfolio(PortfolioBase, table=True):
-    id: int | None = Field(default=None, primary_key=True)
-
     entries: list["Entry"] = Relationship(back_populates="portfolio")
 
     def _append_entry(
@@ -31,14 +28,11 @@ class Portfolio(PortfolioBase, table=True):
         amount: Decimal,
         date: datetime.date | None = None,
     ):
-        if not self.id:
-            raise NotYetPersisted
-
         entry = Entry(
             date=date or today(),
             type=type,
             amount=amount,
-            portfolio_id=self.id,
+            portfolio_name=self.name,
         )
 
         if entry in self.entries:
@@ -50,7 +44,7 @@ class Portfolio(PortfolioBase, table=True):
 
 
 class PortfolioPublic(PortfolioBase):
-    id: int
+    pass
 
 
 class PortfolioCreate(PortfolioBase):
@@ -62,17 +56,24 @@ class EntryType(StrEnum):
     VALUE = "VAL"
 
 
-class Entry(SQLModel, table=True):
-    id: int | None = Field(default=None, primary_key=True)
-
+class EntryBase(SQLModel):
     date: datetime.date = Field(default_factory=today)
-    type: EntryType
     amount: Decimal
 
-    portfolio_id: int = Field(foreign_key="portfolio.id")
+
+class Entry(EntryBase, table=True):
+    id: int | None = Field(default=None, primary_key=True)
+
+    type: EntryType
+
+    portfolio_name: str = Field(foreign_key="portfolio.name")
     portfolio: Portfolio = Relationship(back_populates="entries")
 
     def __eq__(self, other) -> bool:
         return (
             type(other) is Entry and self.date == other.date and self.type == other.type
         )
+
+
+class EntryCreate(EntryBase):
+    pass

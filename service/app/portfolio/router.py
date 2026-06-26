@@ -1,24 +1,22 @@
-from rich import print
-from fastapi import APIRouter
+from app.portfolio import service
+from fastapi import APIRouter, HTTPException
 
 from app.dependencies import SessionDep
 
-from .models import Portfolio, PortfolioCreate, PortfolioPublic
+from .models import PortfolioCreate, PortfolioPublic
 
 router = APIRouter(prefix="/v1/portfolio")
 
 
+@router.get("/{name}", response_model=PortfolioPublic)
+def get_portfolio(name: str, session: SessionDep):
+    if portfolio := service.get_portfolio(session, name):
+        return portfolio
+    raise HTTPException(status_code=400, detail="Portfolio not found")
+
+
 @router.post(path="", response_model=PortfolioPublic)
-def create_portfolio(dto: PortfolioCreate, session: SessionDep):
-    portfolio = Portfolio.model_validate(dto)
-    session.add(portfolio)
-    session.commit()
-    session.refresh(portfolio)
-
-    if dto.amount:
-        portfolio.contribute(dto.amount, dto.creation_date)
-        session.commit()
-        session.refresh(portfolio)
-        print(portfolio.entries)
-
-    return portfolio
+def post_portfolio(dto: PortfolioCreate, session: SessionDep):
+    if service.get_portfolio(session, dto.name):
+        raise HTTPException(status_code=400, detail="Name already used")
+    return service.create_portfolio(session, dto)
