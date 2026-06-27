@@ -1,6 +1,6 @@
 repos:
   - repo: https://github.com/pre-commit/pre-commit-hooks
-    rev: v5.0.0
+    rev: v6.0.0
     hooks:
       - id: check-yaml
       - id: check-toml
@@ -9,19 +9,18 @@ repos:
       - id: check-merge-conflict
 
   - repo: https://github.com/asottile/pyupgrade
-    rev: v3.20.0
+    rev: v3.21.2
     hooks:
       - id: pyupgrade
         args: [--py312-plus]
         files: ^service/.*\.py$
 
   - repo: https://github.com/astral-sh/ruff-pre-commit
-    rev: v0.12.0
+    rev: v0.15.20
     hooks:
       - id: ruff-check
         args: [--select, I, --fix]
         files: ^service/.*\.py$
-
       - id: ruff-format
         files: ^service/.*\.py$
 
@@ -29,7 +28,31 @@ repos:
     hooks:
       - id: mypy
         name: mypy
+        description: Python typing check with mypy
         entry: bash -c 'cd service && uv run mypy .'
         language: system
         pass_filenames: true
         files: ^service/.*\.py$
+
+      - id: cargo-fmt
+        name: cargo fmt
+        description: Format files with cargo fmt
+        entry: bash -c 'cd cli && cargo fmt --'
+        language: system
+        files: \.rs$
+
+      - id: cargo-check
+        name: cargo check
+        description: Check the package for errors
+        entry: bash -c 'cd cli && cargo check --'
+        language: system
+        files: \.rs$
+        pass_filenames: false
+
+      - id: cargo-clippy
+        name: cargo clippy
+        description: Run the Clippy linter on the package
+        entry: bash -c 'cd cli && cargo clippy -- -D warnings'
+        language: system
+        files: \.rs$
+        pass_filenames: false
