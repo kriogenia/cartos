@@ -7,7 +7,8 @@ edition = "2024"
 clap = { version = "4.6.1", features = ["derive"] }
 console = "0.16.3"
 miette = { version = "7.6.0", features = ["fancy"] }
-reqwest = "0.13.4"
+reqwest = { version = "0.13.4", features = ["json"] }
+serde = { version = "1.0.228", features = ["derive"] }
 thiserror = "2.0.18"
 tokio = { version = "1.52.3", features = ["fs", "rt"] }
 url = "2.5.8"
