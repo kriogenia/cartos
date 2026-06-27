@@ -5,9 +5,10 @@ from sqlmodel import Session
 
 from app.dependencies import SessionDep
 from app.portfolio.entries.models import Entry, EntryCreate, EntryPublic, EntryType
+from app.portfolio.router import PORTFOLIO_PATH
 from app.portfolio.service import get_portfolio
 
-router = APIRouter(prefix="/v1/portfolio/{portfolio_name}")
+router = APIRouter(prefix=PORTFOLIO_PATH)
 
 
 def _add_entry(

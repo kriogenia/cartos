@@ -6,6 +6,8 @@ readme = "README.md"
 requires-python = ">=3.13"
 dependencies = [
     "fastapi[standard]>=0.138.1",
+    "pandas>=3.0.3",
+    "pandas-stubs>=3.0.3.260530",
     "sqlmodel>=0.0.39",
 ]
 

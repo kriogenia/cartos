@@ -2,9 +2,10 @@ import pprint
 from datetime import date
 from decimal import Decimal
 
+from sqlmodel import Session
+
 from app.dependencies import create_db_and_tables, engine
 from app.portfolio.models import Currency, Portfolio
-from sqlmodel import Session
 
 create_db_and_tables()
 
@@ -20,7 +21,7 @@ with Session(engine) as session:
     portfolio.set_amount(date(2025, 7, 31), Decimal("5005.62"))
     portfolio.set_amount(date(2025, 8, 31), Decimal("5027.42"))
     portfolio.set_amount(date(2025, 9, 30), Decimal("5067.26"))
-    portfolio.charge(date(2025, 8, 12), Decimal("8.23"))
+    portfolio.charge(date(2025, 10, 12), Decimal("8.23"))
     portfolio.set_amount(date(2025, 10, 31), Decimal("5128.81"))
     portfolio.set_amount(date(2025, 11, 30), Decimal("5131.23"))
     portfolio.contribute(date(2025, 12, 1), Decimal("100.00"))

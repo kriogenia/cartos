@@ -1,9 +1,12 @@
+from fastapi import APIRouter, HTTPException
+
 from app.dependencies import SessionDep
 from app.portfolio import service
 from app.portfolio.models import PortfolioCreate, PortfolioPublic
-from fastapi import APIRouter, HTTPException
 
 router = APIRouter(prefix="/v1/portfolio")
+
+PORTFOLIO_PATH = "/v1/portfolio/{portfolio_name}"
 
 
 @router.get("/{name}", response_model=PortfolioPublic)

@@ -2,7 +2,6 @@ import datetime
 from decimal import Decimal
 from enum import StrEnum
 
-from app.util import today
 from sqlmodel import Column, Field, Numeric, SQLModel
 
 
@@ -19,7 +18,7 @@ class EntryBase(SQLModel):
 
 class Entry(EntryBase, table=True):
     id: int | None = Field(default=None, primary_key=True)
-    date: datetime.date = Field(default_factory=today)
+    date: datetime.date = Field(default_factory=datetime.date.today)
 
     type: EntryType
 
@@ -32,7 +31,7 @@ class Entry(EntryBase, table=True):
 
 
 class EntryPublic(EntryBase):
-    date: datetime.date = Field(default_factory=today)
+    date: datetime.date = Field(default_factory=datetime.date.today)
 
 
 class EntryCreate(EntryBase):

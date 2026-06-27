@@ -1,4 +1,3 @@
-import itertools
 from datetime import date
 from decimal import Decimal
 from enum import StrEnum
@@ -8,10 +7,8 @@ from typing import Literal
 
 from pydantic import computed_field
 from sqlmodel import Field, Relationship, SQLModel
-from textual.reactive import var
 
 from app.portfolio.entries.models import Entry, EntryType
-from app.util import today
 
 
 class Currency(StrEnum):
@@ -20,7 +17,7 @@ class Currency(StrEnum):
 
 class PortfolioBase(SQLModel):
     name: str = Field(index=True, primary_key=True)
-    creation_date: date = Field(default_factory=today)
+    creation_date: date = Field(default_factory=date.today)
     currency: Currency
     # TODO: entidad
 
@@ -83,7 +80,7 @@ class PortfolioPublic(PortfolioBase):
 
     @computed_field  # type: ignore[misc]
     @cached_property
-    def contributed(self) -> Decimal:
+    def investment(self) -> Decimal:
         return Decimal(
             sum(e.amount for e in self.entries if e.type == EntryType.CONTRIBUTION)
         )
@@ -91,13 +88,13 @@ class PortfolioPublic(PortfolioBase):
     @computed_field  # type: ignore[misc]
     @property
     def profit(self) -> Decimal:
-        return self.amount - self.contributed
+        return self.amount - self.investment
 
     @computed_field
     def profit_percent(self) -> Decimal | None:
-        if self.contributed == 0:
+        if self.investment == 0:
             return None
-        result = Decimal(self.profit * 100 / self.contributed)
+        result = Decimal(self.profit * 100 / self.investment)
         return round(result, 2)
 
     @computed_field

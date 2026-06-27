@@ -1,0 +1,12 @@
+name: Generate report
+description: Retrieve portfolio report
+url: http://localhost:8000/v1/portfolio/:portfolio/report
+headers:
+- name: content-type
+  value: application/json
+params:
+- name: period
+  value: year
+path_params:
+- name: portfolio
+  value: moderado
