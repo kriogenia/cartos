@@ -1,6 +1,6 @@
 # Cartos service
 
-Backend logic for the Cartos application.
+Backend logic for the Cartos application using a FastAPI server.
 
 ## How to run
 
@@ -16,6 +16,6 @@ Once the virtual environment is ready you can launch it with `just run` or:
 uv run fastapi dev
 ```
 
-## Development
+## How to use
 
-The project feature requests examples that can be run using `posting`, which is one project dev dependencies. To launch it use `just requests`.
+The project feature requests examples that can be run using `posting`, which is one of the project dev dependencies. To launch it use `just requests`. You can check all the endpoints in [http://127.0.0.1:8000/docs](http://127.0.0.1:8000/docs).
