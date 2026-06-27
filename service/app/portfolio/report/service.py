@@ -1,6 +1,8 @@
+from datetime import date
 from decimal import Decimal
 
 import pandas as pd
+from sqlmodel import col
 
 from app.portfolio.entries.models import EntryType
 from app.portfolio.models import Portfolio
@@ -17,6 +19,8 @@ MONTH = "month"
 PROFIT = "profit"
 PROFIT_PCT = "profit_pct"
 PROFIT_VAR = "profit_var"
+PROFIT_YTD = "profit_ytd"
+PROFIT_YTD_PCT = "profit_ytd_pct"
 TYPE = "type"
 VARIANCE = "var"
 YEAR = "year"
@@ -47,6 +51,12 @@ def _last(df: DF, group_by: list[str]) -> DF:
     return df.groupby(group_by).last()[[AMOUNT]]
 
 
+def _ytd(df: DF, column: str) -> pd.Series:
+    year_end = df.groupby(YEAR)[column].last()
+    baseline = year_end.shift(fill_value=0)
+    return df[column] - df[YEAR].map(baseline)
+
+
 def generate_report(portfolio: Portfolio, group_by: Period = Period.MONTH) -> Report:
     df = _to_df(portfolio)
 
@@ -59,6 +69,9 @@ def generate_report(portfolio: Portfolio, group_by: Period = Period.MONTH) -> Re
     grouped[PROFIT_PCT] = (grouped[PROFIT] / grouped[INVESTMENT] * 100).round(3)
     grouped[VARIANCE] = grouped[PROFIT].diff().fillna(grouped[PROFIT].iloc[0])
     grouped[PROFIT_VAR] = grouped[PROFIT_PCT].diff().fillna(grouped[PROFIT_PCT].iloc[0])
+
+    grouped[PROFIT_YTD] = _ytd(grouped, PROFIT)
+    grouped[PROFIT_YTD_PCT] = _ytd(grouped, PROFIT_PCT)
 
     return Report(
         data=[
@@ -74,6 +87,8 @@ def generate_report(portfolio: Portfolio, group_by: Period = Period.MONTH) -> Re
                     raw=getattr(row, PROFIT, Decimal(0)),
                     percent=getattr(row, PROFIT_PCT, None),
                     variance=getattr(row, PROFIT_VAR, None),
+                    ytd=getattr(row, PROFIT_YTD, Decimal(0)),
+                    ytd_percent=getattr(row, PROFIT_YTD_PCT, Decimal(0)),
                 ),
                 variance=getattr(row, VARIANCE, None),
             )

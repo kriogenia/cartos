@@ -11,7 +11,7 @@ from app.portfolio.service import get_portfolio
 router = APIRouter(prefix=PORTFOLIO_PATH)
 
 
-@router.get("/report", response_model=Report)
+@router.get("/report", response_model=Report, response_model_exclude_none=True)
 def get_report(
     portfolio_name: str,
     query: Annotated[GetReport, Query()],

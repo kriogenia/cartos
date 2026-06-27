@@ -29,16 +29,28 @@ def _add_entry(
     return entry
 
 
-@router.put(path="/amount/{date}", response_model=EntryPublic)
+@router.put(
+    path="/amount/{date}",
+    response_model=EntryPublic,
+    response_model_exclude_none=True,
+)
 def put_amount(portfolio_name: str, date: date, dto: EntryCreate, session: SessionDep):
     return _add_entry(EntryType.VALUE, portfolio_name, date, dto, session)
 
 
-@router.put(path="/contribution/{date}", response_model=EntryPublic)
+@router.put(
+    path="/contribution/{date}",
+    response_model=EntryPublic,
+    response_model_exclude_none=True,
+)
 def put_contr(portfolio_name: str, date: date, dto: EntryCreate, session: SessionDep):
     return _add_entry(EntryType.CONTRIBUTION, portfolio_name, date, dto, session)
 
 
-@router.put(path="/charge/{date}", response_model=EntryPublic)
+@router.put(
+    path="/charge/{date}",
+    response_model=EntryPublic,
+    response_model_exclude_none=True,
+)
 def put_charge(portfolio_name: str, date: date, dto: EntryCreate, session: SessionDep):
     return _add_entry(EntryType.CHARGE, portfolio_name, date, dto, session)

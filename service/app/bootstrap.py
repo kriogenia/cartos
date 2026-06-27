@@ -27,6 +27,11 @@ with Session(engine) as session:
     portfolio.contribute(date(2025, 12, 1), Decimal("100.00"))
     portfolio.charge(date(2025, 12, 12), Decimal("8.40"), description="Anual charge")
     portfolio.set_amount(date(2025, 12, 31), Decimal("5238.90"))
+    portfolio.contribute(date(2026, 1, 1), Decimal("100.00"))
+    portfolio.charge(date(2026, 1, 12), Decimal("11.13"))
+    portfolio.set_amount(date(2026, 1, 31), Decimal("5378.48"))
+    portfolio.contribute(date(2026, 2, 1), Decimal("100.00"))
+    portfolio.set_amount(date(2026, 2, 28), Decimal("5524.59"))
 
     session.add(portfolio)
     session.commit()
