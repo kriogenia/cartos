@@ -36,8 +36,8 @@ ZERO = Decimal(0)
 
 class Profit(BaseModel):
     raw: Decimal = Field(default=ZERO)
-    percent: Decimal = Field(default=ZERO)
-    variance: Decimal = Field(default=ZERO)
+    percent: Decimal | None = Field(default=None)
+    variance: Decimal | None = Field(default=None)
     ytd: Decimal = Field(default=ZERO)
     ytd_percent: Decimal = Field(default=ZERO)
 
@@ -53,7 +53,7 @@ class Row(BaseModel):
 
     investment: Decimal = Field(default=ZERO)
     profit: Profit = Field(default_factory=Profit)
-    variance: Decimal = Field(default=ZERO)
+    variance: Decimal | None = Field(default=None)
 
 
 class Report(BaseModel):

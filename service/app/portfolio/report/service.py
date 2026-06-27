@@ -4,7 +4,7 @@ import pandas as pd
 
 from app.portfolio.entries.models import EntryType
 from app.portfolio.models import Portfolio
-from app.portfolio.report.models import Period, Report, Row
+from app.portfolio.report.models import Period, Profit, Report, Row
 
 DF = pd.DataFrame
 
@@ -14,7 +14,11 @@ DATE = "date"
 DAY = "day"
 INVESTMENT = "investment"
 MONTH = "month"
+PROFIT = "profit"
+PROFIT_PCT = "profit_pct"
+PROFIT_VAR = "profit_var"
 TYPE = "type"
+VARIANCE = "var"
 YEAR = "year"
 
 
@@ -40,7 +44,7 @@ def _sum(df: DF, index: list[str]) -> DF:
 
 
 def _last(df: DF, group_by: list[str]) -> DF:
-    return df.sort_values(DATE).groupby(group_by).last()[[AMOUNT]]
+    return df.groupby(group_by).last()[[AMOUNT]]
 
 
 def generate_report(portfolio: Portfolio, group_by: Period = Period.MONTH) -> Report:
@@ -51,8 +55,10 @@ def generate_report(portfolio: Portfolio, group_by: Period = Period.MONTH) -> Re
     grouped = sums.join(values, how="outer").fillna(0).reset_index()
 
     grouped[INVESTMENT] = grouped[EntryType.CONTRIBUTION].cumsum()
-    # grouped["profit"] = grouped[AMOUNT] - grouped["investment"]
-    # grouped["variance"] = grouped["profit"].diff()
+    grouped[PROFIT] = grouped[AMOUNT] - grouped[INVESTMENT]
+    grouped[PROFIT_PCT] = (grouped[PROFIT] / grouped[INVESTMENT] * 100).round(3)
+    grouped[VARIANCE] = grouped[PROFIT].diff().fillna(grouped[PROFIT].iloc[0])
+    grouped[PROFIT_VAR] = grouped[PROFIT_PCT].diff().fillna(grouped[PROFIT_PCT].iloc[0])
 
     return Report(
         data=[
@@ -60,11 +66,16 @@ def generate_report(portfolio: Portfolio, group_by: Period = Period.MONTH) -> Re
                 year=getattr(row, YEAR, None),
                 month=getattr(row, MONTH, None),
                 day=getattr(row, DAY, None),
-                contribution=Decimal(getattr(row, EntryType.CONTRIBUTION, 0)),
-                charge=Decimal(getattr(row, EntryType.CHARGE, 0)),
-                value=Decimal(getattr(row, AMOUNT, 0)),
-                investment=Decimal(getattr(row, INVESTMENT, 0)),
-                # variance=Decimal(str(row.variance)),
+                contribution=getattr(row, EntryType.CONTRIBUTION, Decimal(0)),
+                charge=getattr(row, EntryType.CHARGE, Decimal(0)),
+                value=getattr(row, AMOUNT, Decimal(0)),
+                investment=getattr(row, INVESTMENT, Decimal(0)),
+                profit=Profit(
+                    raw=getattr(row, PROFIT, Decimal(0)),
+                    percent=getattr(row, PROFIT_PCT, None),
+                    variance=getattr(row, PROFIT_VAR, None),
+                ),
+                variance=getattr(row, VARIANCE, None),
             )
             for row in grouped.itertuples()
         ]
