@@ -12,6 +12,7 @@ DF = pd.DataFrame
 AMOUNT = "amount"
 DATE = "date"
 DAY = "day"
+INVESTMENT = "investment"
 MONTH = "month"
 TYPE = "type"
 YEAR = "year"
@@ -44,11 +45,12 @@ def _last(df: DF, group_by: list[str]) -> DF:
 
 def generate_report(portfolio: Portfolio, group_by: Period = Period.MONTH) -> Report:
     df = _to_df(portfolio)
+
     sums = _sum(_of_type(df, EntryType.CONTRIBUTION, EntryType.CHARGE), group_by.idx())
     values = _last(_of_type(df, EntryType.VALUE), group_by.idx())
     grouped = sums.join(values, how="outer").fillna(0).reset_index()
 
-    # grouped["investment"] = grouped[EntryType.CONTRIBUTION] - grouped[EntryType.CHARGE]
+    grouped[INVESTMENT] = grouped[EntryType.CONTRIBUTION].cumsum()
     # grouped["profit"] = grouped[AMOUNT] - grouped["investment"]
     # grouped["variance"] = grouped["profit"].diff()
 
@@ -61,7 +63,7 @@ def generate_report(portfolio: Portfolio, group_by: Period = Period.MONTH) -> Re
                 contribution=Decimal(getattr(row, EntryType.CONTRIBUTION, 0)),
                 charge=Decimal(getattr(row, EntryType.CHARGE, 0)),
                 value=Decimal(getattr(row, AMOUNT, 0)),
-                # investment=Decimal(str(row.investment)),
+                investment=Decimal(getattr(row, INVESTMENT, 0)),
                 # variance=Decimal(str(row.variance)),
             )
             for row in grouped.itertuples()
