@@ -1,4 +1,5 @@
 use clap::Args;
+use console::{Color, style};
 
 use crate::{client::Client, commands::MyCommand};
 
@@ -13,7 +14,33 @@ impl MyCommand for Command {
     async fn run(self) -> miette::Result<()> {
         let client = Client::default();
         let report = client.get_report(&self.portfolio).await?;
-        print!("{report:?}");
+
+        let symbol = report.currency.symbol();
+
+        println!();
+
+        let headline = format!(
+            "{:>12}{:>12}{:>12}{:>12}{:>12}  ",
+            "Date", "Input", "Charge", "Value", "Investment"
+        );
+        println!("{}", style(headline).bold().black().bg(Color::Cyan),);
+
+        for (i, row) in report.data.iter().enumerate() {
+            let mut line = style(format!(
+                "{:>12}{:>11}{symbol}{:>11}{symbol}{:>11}{symbol}{:>11}{symbol}  ",
+                row.date(),
+                row.contribution,
+                row.charge,
+                row.value,
+                row.investment,
+            ));
+            if i % 2 != 0 {
+                line = line.bg(Color::TrueColor(36, 39, 58)); // Macchiato Base
+            }
+
+            println!("{line}");
+        }
+        println!();
 
         Ok(())
     }

@@ -15,10 +15,7 @@ impl MyCommand for Command {
         let client = Client::default();
         let portfolio = client.get_portfolio(&self.name).await?;
 
-        let symbol = match portfolio.currency.as_ref() {
-            "EUR" => "€",
-            _ => "",
-        };
+        let symbol = portfolio.currency.symbol();
 
         let profit: f32 = portfolio.profit.parse().expect("valid number");
         let profit_percent = portfolio.profit_percent.unwrap_or("-".to_string());

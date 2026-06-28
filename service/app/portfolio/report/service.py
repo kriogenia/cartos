@@ -95,5 +95,6 @@ def generate_report(portfolio: Portfolio, group_by: Period = Period.MONTH) -> Re
                 ),
             )
             for row in grouped.itertuples()
-        ]
+        ],
+        currency=portfolio.currency,
     )

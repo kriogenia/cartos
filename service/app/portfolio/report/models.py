@@ -58,3 +58,4 @@ class Row(BaseModel):
 
 class Report(BaseModel):
     data: list[Row]
+    currency: str

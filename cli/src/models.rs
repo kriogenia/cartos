@@ -2,11 +2,25 @@
 
 use serde::Deserialize;
 
-#[derive(Deserialize)]
+#[allow(clippy::upper_case_acronyms)]
+#[derive(Deserialize, Debug)]
+pub enum Currency {
+    EUR,
+}
+
+impl Currency {
+    pub fn symbol(self) -> &'static str {
+        match self {
+            Self::EUR => "€",
+        }
+    }
+}
+
+#[derive(Deserialize, Debug)]
 pub struct Portfolio {
     pub name: String,
     pub creation_date: String,
-    pub currency: String,
+    pub currency: Currency,
     pub amount: String,
     pub investment: String,
     pub profit: String,
@@ -35,7 +49,21 @@ pub struct Row {
     pub profit: Profit,
 }
 
+impl Row {
+    pub fn date(&self) -> String {
+        let mut date = self.year.to_string();
+        if let Some(month) = self.month {
+            date = format!("{date}-{month:02}");
+            if let Some(day) = self.day {
+                date = format!("{date}-{day:02}");
+            }
+        }
+        date
+    }
+}
+
 #[derive(Deserialize, Debug)]
 pub struct Report {
     pub data: Vec<Row>,
+    pub currency: Currency,
 }
