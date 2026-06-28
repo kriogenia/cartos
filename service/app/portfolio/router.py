@@ -13,7 +13,7 @@ PORTFOLIO_PATH = "/v1/portfolio/{portfolio_name}"
 def get_portfolio(name: str, session: SessionDep):
     if portfolio := service.get_portfolio(session, name):
         return portfolio
-    raise HTTPException(status_code=400, detail="Portfolio not found")
+    raise HTTPException(status_code=404, detail="Portfolio not found")
 
 
 @router.post(path="", response_model=PortfolioPublic, response_model_exclude_none=True)

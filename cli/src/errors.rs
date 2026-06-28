@@ -1,5 +1,6 @@
 use console::style;
 use miette::Diagnostic;
+use reqwest::StatusCode;
 use std::error::Error;
 use thiserror::Error;
 
@@ -8,6 +9,15 @@ pub enum RequestError<E: Error> {
     #[error(transparent)]
     #[diagnostic(code = "failed connection")]
     FailedConnection(E),
+    #[error(transparent)]
+    #[diagnostic(code = "failed request")]
+    FailedRequest(E),
+    #[error("wrong portfolio name")]
+    #[diagnostic(code = "not found")]
+    NotFound(E),
+    #[error("invalid date ({}), format must be YYYY-MM-DD", style(date).underlined().cyan())]
+    #[diagnostic(code = "invalid date")]
+    InvalidDate { date: String },
     #[error("resulting url is not correct ({})", style(url).underlined().cyan())]
     #[diagnostic(code = "invalid url")]
     InvalidUrl {
@@ -27,7 +37,13 @@ pub enum RequestError<E: Error> {
 
 impl From<reqwest::Error> for RequestError<reqwest::Error> {
     fn from(value: reqwest::Error) -> Self {
-        if value.is_redirect() {
+        dbg!(&value);
+        if value.is_status() {
+            match value.status() {
+                Some(StatusCode::NOT_FOUND) => RequestError::NotFound(value),
+                _ => RequestError::FailedRequest(value),
+            }
+        } else if value.is_redirect() {
             RequestError::Redirect(value)
         } else if value.is_timeout() {
             RequestError::Timeout(value)

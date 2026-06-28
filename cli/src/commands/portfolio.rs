@@ -1,18 +1,46 @@
-use clap::Args;
+use clap::{Args, Subcommand};
 use console::style;
+use time::{Date, error::InvalidFormatDescription, format_description};
 
-use crate::{client::Client, commands::MyCommand};
+use crate::{client::Client, commands::MyCommand, errors::RequestError};
 
 #[derive(Debug, Args)]
 pub struct Command {
     /// Name of the portfolio
-    #[arg()]
     name: String,
+    /// Subcommand to run
+    #[command(subcommand)]
+    action: Action,
+}
+
+#[derive(Debug, Subcommand)]
+pub enum Action {
+    /// Get portfolio information
+    Get,
+    /// Set portfolio amount
+    Set {
+        /// New value for the portfolio
+        amount: f32,
+        /// Date of the amount to set
+        date: String,
+    },
 }
 
 impl MyCommand for Command {
     async fn run(self) -> miette::Result<()> {
         let client = Client::default();
+        match self.action {
+            Action::Get => self.get(&client).await,
+            Action::Set { amount, ref date } => {
+                self.set(&client, amount, date).await?;
+                self.get(&client).await
+            }
+        }
+    }
+}
+
+impl Command {
+    async fn get(&self, client: &Client) -> miette::Result<()> {
         let portfolio = client.get_portfolio(&self.name).await?;
 
         let symbol = portfolio.currency.symbol();
@@ -41,6 +69,20 @@ impl MyCommand for Command {
         );
         println!();
 
+        Ok(())
+    }
+
+    async fn set(&self, client: &Client, amount: f32, date: &str) -> miette::Result<()> {
+        let format = format_description::parse_borrowed::<3>("[year]-[month]-[day]").unwrap();
+        if Date::parse(date, &format).is_err() {
+            return Err(RequestError::<InvalidFormatDescription>::InvalidDate {
+                date: date.to_string(),
+            })?;
+        }
+
+        client
+            .put_portfolio_amount(&self.name, amount, date)
+            .await?;
         Ok(())
     }
 }
