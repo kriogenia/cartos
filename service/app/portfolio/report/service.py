@@ -61,7 +61,7 @@ def _ytd(df: DF, column: str) -> tuple[pd.Series, pd.Series]:
 
 
 def _mean(s: pd.Series, ndigits: int = 2) -> Decimal:
-    return Decimal(round(s.mean(), ndigits))
+    return round(Decimal(s.mean()), ndigits)
 
 
 def generate_report(portfolio: Portfolio, group_by: Period = Period.MONTH) -> Report:

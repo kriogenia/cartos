@@ -1,19 +1,32 @@
-use clap::Args;
+use clap::{Args, ValueEnum};
 use console::{Color, style};
 
 use crate::{client::Client, commands::MyCommand};
 
-#[derive(Debug, Args)]
+#[derive(Args, Debug)]
 pub struct Command {
     /// Name of the portfolio
-    #[arg()]
     portfolio: String,
+    /// Period to group by
+    #[arg(long)]
+    period: Option<Period>,
+}
+
+#[derive(Clone, Debug, strum::Display, ValueEnum)]
+pub enum Period {
+    #[strum(serialize = "day")]
+    Day,
+    #[strum(serialize = "month")]
+    Month,
+    #[strum(serialize = "year")]
+    Year,
 }
 
 impl MyCommand for Command {
     async fn run(self) -> miette::Result<()> {
         let client = Client::default();
-        let report = client.get_report(&self.portfolio).await?;
+        let period = self.period.map(|p| p.to_string());
+        let report = client.get_report(&self.portfolio, period).await?;
 
         let symbol = report.currency.symbol();
 

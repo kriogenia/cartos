@@ -1,3 +1,4 @@
+use reqwest::Client as RClient;
 use url::Url;
 
 use crate::{
@@ -29,9 +30,15 @@ impl Client {
         Ok(reqwest::get(url).await?.json::<Portfolio>().await?)
     }
 
-    pub async fn get_report(self, portfolio: &str) -> Result<Report> {
+    pub async fn get_report(self, portfolio: &str, period: Option<String>) -> Result<Report> {
         let url = format!("{}/v1/portfolio/{}/report", self.base_path, portfolio);
         let url = Url::parse(&url).map_err(|source| RequestError::InvalidUrl { url, source })?;
-        Ok(reqwest::get(url).await?.json::<Report>().await?)
+
+        let mut request = RClient::builder().build()?.get(url);
+        if let Some(period) = period {
+            request = request.query(&[("period", &period)]);
+        }
+
+        Ok(request.send().await?.json::<Report>().await?)
     }
 }
