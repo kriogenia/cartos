@@ -48,18 +48,18 @@ impl Client {
         amount: f32,
         date: &str,
     ) -> Result<()> {
-        let url = format!("{}/v1/portfolio/{portfolio}/amount/{date}", self.base_path);
-        let url = Url::parse(&url).map_err(|source| RequestError::InvalidUrl { url, source })?;
+        self.put_portfolio_entry(portfolio, "amount", amount, date)
+            .await
+    }
 
-        let _ = self
-            .client
-            .put(url)
-            .json(&PutEntry { amount })
-            .send()
-            .await?
-            .error_for_status()?;
-
-        Ok(())
+    pub async fn put_portfolio_contribution(
+        &self,
+        portfolio: &str,
+        amount: f32,
+        date: &str,
+    ) -> Result<()> {
+        self.put_portfolio_entry(portfolio, "contribution", amount, date)
+            .await
     }
 
     pub async fn get_report(&self, portfolio: &str, period: Option<String>) -> Result<Report> {
@@ -72,5 +72,26 @@ impl Client {
         }
 
         Ok(request.send().await?.json::<Report>().await?)
+    }
+
+    async fn put_portfolio_entry(
+        &self,
+        portfolio: &str,
+        entry: &str,
+        amount: f32,
+        date: &str,
+    ) -> Result<()> {
+        let url = format!("{}/v1/portfolio/{portfolio}/{entry}/{date}", self.base_path);
+        let url = Url::parse(&url).map_err(|source| RequestError::InvalidUrl { url, source })?;
+
+        let _ = self
+            .client
+            .put(url)
+            .json(&PutEntry { amount })
+            .send()
+            .await?
+            .error_for_status()?;
+
+        Ok(())
     }
 }

@@ -1,6 +1,6 @@
+use chrono::{Local, NaiveDate, ParseError};
 use clap::{Args, Subcommand};
 use console::style;
-use time::{Date, error::InvalidFormatDescription, format_description};
 
 use crate::{client::Client, commands::MyCommand, errors::RequestError};
 
@@ -11,6 +11,9 @@ pub struct Command {
     /// Subcommand to run
     #[command(subcommand)]
     action: Action,
+    /// Date of the action to run, uses YYYY-mm-dd format. Defaults to today.
+    #[arg(long, default_value=None)]
+    date: Option<String>,
 }
 
 #[derive(Debug, Subcommand)]
@@ -21,18 +24,26 @@ pub enum Action {
     Set {
         /// New value for the portfolio
         amount: f32,
-        /// Date of the amount to set
-        date: String,
+    },
+    /// Create a portfolio contribution
+    Add {
+        /// New contribution for the portfolio
+        amount: f32,
     },
 }
 
 impl MyCommand for Command {
     async fn run(self) -> miette::Result<()> {
         let client = Client::default();
+
         match self.action {
             Action::Get => self.get(&client).await,
-            Action::Set { amount, ref date } => {
-                self.set(&client, amount, date).await?;
+            Action::Set { amount } => {
+                self.set(&client, amount).await?;
+                self.get(&client).await
+            }
+            Action::Add { amount } => {
+                self.add(&client, amount).await?;
                 self.get(&client).await
             }
         }
@@ -50,7 +61,7 @@ impl Command {
         let profit = match profit {
             0.0 => style(profit_percent),
             0.0.. => style(format!("+{profit_percent}{symbol}")).green(),
-            ..0.0 => style(format!("-{profit_percent}{symbol}")).red(),
+            ..0.0 => style(format!("{profit_percent}{symbol}")).red(),
             _ => unreachable!("all ranges covered"),
         };
 
@@ -72,17 +83,32 @@ impl Command {
         Ok(())
     }
 
-    async fn set(&self, client: &Client, amount: f32, date: &str) -> miette::Result<()> {
-        let format = format_description::parse_borrowed::<3>("[year]-[month]-[day]").unwrap();
-        if Date::parse(date, &format).is_err() {
-            return Err(RequestError::<InvalidFormatDescription>::InvalidDate {
+    async fn set(&self, client: &Client, amount: f32) -> miette::Result<()> {
+        client
+            .put_portfolio_amount(&self.name, amount, &self.date()?)
+            .await?;
+        Ok(())
+    }
+
+    async fn add(&self, client: &Client, amount: f32) -> miette::Result<()> {
+        client
+            .put_portfolio_contribution(&self.name, amount, &self.date()?)
+            .await?;
+        Ok(())
+    }
+
+    fn date(&self) -> miette::Result<String> {
+        let date = self
+            .date
+            .clone()
+            .unwrap_or_else(|| format!("{}", Local::now().format("%Y-%m-%d")));
+
+        if NaiveDate::parse_from_str(&date, "%Y-%m-%d").is_err() {
+            return Err(RequestError::<ParseError>::InvalidDate {
                 date: date.to_string(),
             })?;
         }
 
-        client
-            .put_portfolio_amount(&self.name, amount, date)
-            .await?;
-        Ok(())
+        Ok(date)
     }
 }
