@@ -32,6 +32,8 @@ with Session(engine) as session:
     portfolio.set_amount(date(2026, 1, 31), Decimal("5378.48"))
     portfolio.contribute(date(2026, 2, 1), Decimal("100.00"))
     portfolio.set_amount(date(2026, 2, 28), Decimal("5524.59"))
+    portfolio.contribute(date(2026, 3, 1), Decimal("150.00"))
+    portfolio.set_amount(date(2026, 3, 31), Decimal("5453.88"))
 
     session.add(portfolio)
     session.commit()

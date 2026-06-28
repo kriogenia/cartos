@@ -20,19 +20,35 @@ impl MyCommand for Command {
         println!();
 
         let headline = format!(
-            "{:>12}{:>12}{:>12}{:>12}{:>12}  ",
-            "Date", "Input", "Charge", "Value", "Investment"
+            "{:>12}{:>12}{:>12}{:>12}{:>12}{:>12}{:>12}{:>12}{:>12}{:>12}{:>12}  ",
+            "Date",
+            "Input",
+            "Charge",
+            "Value",
+            "Investment",
+            "Profit",
+            "Profit%",
+            "Variance",
+            "Variance%",
+            "YTD",
+            "YTD%",
         );
         println!("{}", style(headline).bold().black().bg(Color::Cyan),);
 
         for (i, row) in report.data.iter().enumerate() {
             let mut line = style(format!(
-                "{:>12}{:>11}{symbol}{:>11}{symbol}{:>11}{symbol}{:>11}{symbol}  ",
+                "{:>12}{:>11}{symbol}{:>11}{symbol}{:>11}{symbol}{:>11}{symbol}{:>11}{symbol}{:>11}%{:>11}{symbol}{:>11}%{:>11}{symbol}{:>11}%  ",
                 row.date(),
                 row.contribution,
                 row.charge,
                 row.value,
                 row.investment,
+                row.profit.amount,
+                row.profit.pct,
+                row.profit.variance,
+                row.profit.variance_pct,
+                row.profit.ytd,
+                row.profit.ytd_pct,
             ));
             if i % 2 != 0 {
                 line = line.bg(Color::TrueColor(36, 39, 58)); // Macchiato Base
