@@ -2,8 +2,6 @@ from datetime import date
 from decimal import Decimal
 from enum import StrEnum
 from functools import cached_property
-from itertools import pairwise
-from typing import Literal
 
 from pydantic import computed_field
 from sqlmodel import Field, Relationship, SQLModel
@@ -26,23 +24,15 @@ class Portfolio(PortfolioBase, table=True):
     entries: list[Entry] = Relationship()
 
     def get_entry(self, date: date, type: EntryType) -> Entry | None:
-        return next(
-            (e for e in self.entries if e.date == date and e.type == type), None
-        )
+        return next((e for e in self.entries if e.date == date and e.type == type), None)
 
-    def contribute(
-        self, date: date, amount: Decimal, description: str | None = None
-    ) -> Entry:
+    def contribute(self, date: date, amount: Decimal, description: str | None = None) -> Entry:
         return self.add_entry(EntryType.CONTRIBUTION, date, amount, description)
 
-    def charge(
-        self, date: date, amount: Decimal, description: str | None = None
-    ) -> Entry:
+    def charge(self, date: date, amount: Decimal, description: str | None = None) -> Entry:
         return self.add_entry(EntryType.CHARGE, date, amount, description)
 
-    def set_amount(
-        self, date: date, amount: Decimal, description: str | None = None
-    ) -> Entry:
+    def set_amount(self, date: date, amount: Decimal, description: str | None = None) -> Entry:
         return self.add_entry(EntryType.VALUE, date, amount, description)
 
     def add_entry(
@@ -81,9 +71,7 @@ class PortfolioPublic(PortfolioBase):
     @computed_field  # type: ignore[misc]
     @cached_property
     def investment(self) -> Decimal:
-        return Decimal(
-            sum(e.amount for e in self.entries if e.type == EntryType.CONTRIBUTION)
-        )
+        return Decimal(sum(e.amount for e in self.entries if e.type == EntryType.CONTRIBUTION))
 
     @computed_field  # type: ignore[misc]
     @property

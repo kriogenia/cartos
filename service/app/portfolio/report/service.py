@@ -1,8 +1,6 @@
-from datetime import date
 from decimal import Decimal
 
 import pandas as pd
-from sqlmodel import col
 
 from app.portfolio.entries.models import EntryType
 from app.portfolio.models import Portfolio
@@ -42,9 +40,7 @@ def _of_type(df: DF, *types: EntryType) -> DF:
 
 
 def _sum(df: DF, index: list[str]) -> DF:
-    return df.pivot_table(
-        index=index, columns=TYPE, values=AMOUNT, aggfunc="sum", fill_value=0
-    )
+    return df.pivot_table(index=index, columns=TYPE, values=AMOUNT, aggfunc="sum", fill_value=0)
 
 
 def _last(df: DF, group_by: list[str]) -> DF:

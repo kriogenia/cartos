@@ -25,9 +25,7 @@ class Entry(EntryBase, table=True):
     portfolio_name: str = Field(foreign_key="portfolio.name")
 
     def __eq__(self, other) -> bool:
-        return (
-            type(other) is Entry and self.date == other.date and self.type == other.type
-        )
+        return type(other) is Entry and self.date == other.date and self.type == other.type
 
 
 class EntryPublic(EntryBase):

@@ -8,41 +8,34 @@ repos:
       - id: trailing-whitespace
       - id: check-merge-conflict
 
-  - repo: https://github.com/asottile/pyupgrade
-    rev: v3.21.2
-    hooks:
-      - id: pyupgrade
-        args: [--py312-plus]
-        files: ^service/.*\.py$
-
-  - repo: https://github.com/astral-sh/ruff-pre-commit
-    rev: v0.15.20
-    hooks:
-      - id: ruff-check
-        args: [--select, I, --fix]
-        files: ^service/.*\.py$
-      - id: ruff-format
-        files: ^service/.*\.py$
-
   - repo: local
     hooks:
+      - id: ruff-check
+        name: Check Python
+        description: python check with ruff
+        entry: bash -c 'cd service && uv run ruff check --fix .'
+        language: system
+        pass_filenames: true
+        files: ^service/.*\.py$
+
+      - id: ruff-format
+        name: Format Python
+        description: python check with ruff
+        entry: bash -c 'cd service && uv run ruff format .'
+        language: system
+        pass_filenames: true
+        files: ^service/.*\.py$
+
       - id: mypy
-        name: mypy
+        name: Type-check Python
         description: Python typing check with mypy
         entry: bash -c 'cd service && uv run mypy .'
         language: system
         pass_filenames: true
         files: ^service/.*\.py$
 
-      - id: cargo-fmt
-        name: cargo fmt
-        description: Format files with cargo fmt
-        entry: bash -c 'cd cli && cargo fmt --'
-        language: system
-        files: \.rs$
-
       - id: cargo-check
-        name: cargo check
+        name: Check Rust
         description: Check the package for errors
         entry: bash -c 'cd cli && cargo check --'
         language: system
@@ -50,9 +43,16 @@ repos:
         pass_filenames: false
 
       - id: cargo-clippy
-        name: cargo clippy
+        name: Clippy
         description: Run the Clippy linter on the package
         entry: bash -c 'cd cli && cargo clippy -- -D warnings'
         language: system
         files: \.rs$
         pass_filenames: false
+
+      - id: cargo-fmt
+        name: Format Rust
+        description: Format files with cargo fmt
+        entry: bash -c 'cd cli && cargo fmt --'
+        language: system
+        files: \.rs$
