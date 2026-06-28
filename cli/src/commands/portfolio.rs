@@ -1,11 +1,7 @@
-use std::string::ParseError;
-
 use clap::Args;
 use console::style;
-use reqwest::Url;
-use serde::Deserialize;
 
-use crate::{commands::MyCommand, errors::RequestError};
+use crate::{client::Client, commands::MyCommand};
 
 #[derive(Debug, Args)]
 pub struct Command {
@@ -14,26 +10,10 @@ pub struct Command {
     name: String,
 }
 
-const PATH: &str = "http://127.0.0.1:8000/v1/portfolio";
-
-#[derive(Deserialize)]
-struct Portfolio {
-    name: String,
-    creation_date: String,
-    currency: String,
-    amount: String,
-    investment: String,
-    profit: String,
-    profit_percent: Option<String>,
-    average_variance: String,
-}
-
 impl MyCommand for Command {
     async fn run(self) -> miette::Result<()> {
-        let url = format!("{}/{}", PATH, self.name);
-        let url = Url::parse(&url)
-            .map_err(|source| RequestError::<ParseError>::InvalidUrl { url, source })?;
-        let portfolio = get(url).await?;
+        let client = Client::default();
+        let portfolio = client.get_portfolio(&self.name).await?;
 
         let symbol = match portfolio.currency.as_ref() {
             "EUR" => "€",
@@ -70,9 +50,4 @@ impl MyCommand for Command {
 
         Ok(())
     }
-}
-
-type Error = RequestError<reqwest::Error>;
-async fn get(url: Url) -> Result<Portfolio, Error> {
-    Ok(reqwest::get(url).await?.json::<Portfolio>().await?)
 }
