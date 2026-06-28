@@ -36,6 +36,7 @@ impl Cli {
 #[derive(Debug, Subcommand)]
 enum Command {
     Portfolio(portfolio::Command),
+    Report(report::Command),
 }
 
 trait MyCommand {
@@ -46,6 +47,7 @@ impl MyCommand for Command {
     async fn run(self) -> miette::Result<()> {
         match self {
             Command::Portfolio(c) => c.run().await,
+            Command::Report(c) => c.run().await,
         }
     }
 }
