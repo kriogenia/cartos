@@ -4,7 +4,14 @@ import pandas as pd
 
 from app.portfolio.entries.models import EntryType
 from app.portfolio.models import Portfolio
-from app.portfolio.report.models import Period, Profit, Report, Row
+from app.portfolio.report.models import (
+    Aggregation,
+    DataRow,
+    Period,
+    Profit,
+    Report,
+    Row,
+)
 
 DF = pd.DataFrame
 
@@ -47,10 +54,14 @@ def _last(df: DF, group_by: list[str]) -> DF:
     return df.groupby(group_by).last()[[AMOUNT]]
 
 
-def _ytd(df: DF, column: str) -> pd.Series:
+def _ytd(df: DF, column: str) -> tuple[pd.Series, pd.Series]:
     year_end = df.groupby(YEAR)[column].last()
     baseline = year_end.shift(fill_value=0)
-    return df[column] - df[YEAR].map(baseline)
+    return (df[column] - df[YEAR].map(baseline), year_end)
+
+
+def _mean(s: pd.Series, ndigits: int = 2) -> Decimal:
+    return Decimal(round(s.mean(), ndigits))
 
 
 def generate_report(portfolio: Portfolio, group_by: Period = Period.MONTH) -> Report:
@@ -66,14 +77,12 @@ def generate_report(portfolio: Portfolio, group_by: Period = Period.MONTH) -> Re
     grouped[VARIANCE] = grouped[PROFIT].diff().fillna(grouped[PROFIT].iloc[0])
     grouped[PROFIT_VAR] = grouped[PROFIT_PCT].diff().fillna(grouped[PROFIT_PCT].iloc[0])
 
-    grouped[PROFIT_YTD] = _ytd(grouped, PROFIT)
-    grouped[PROFIT_YTD_PCT] = _ytd(grouped, PROFIT_PCT)
-
-    # TODO: aggregations
+    grouped[PROFIT_YTD], profit_ytd = _ytd(grouped, PROFIT)
+    grouped[PROFIT_YTD_PCT], profit_ytd_pct = _ytd(grouped, PROFIT_PCT)
 
     return Report(
         data=[
-            Row(
+            DataRow(
                 year=getattr(row, YEAR),
                 month=getattr(row, MONTH, None),
                 day=getattr(row, DAY, None),
@@ -92,5 +101,21 @@ def generate_report(portfolio: Portfolio, group_by: Period = Period.MONTH) -> Re
             )
             for row in grouped.itertuples()
         ],
+        aggregations=Aggregation(
+            mean=Row(
+                contribution=_mean(grouped[EntryType.CONTRIBUTION]),
+                charge=_mean(grouped[EntryType.CHARGE]),
+                value=_mean(grouped[AMOUNT]),
+                investment=_mean(grouped[INVESTMENT]),
+                profit=Profit(
+                    amount=_mean(grouped[PROFIT]),
+                    variance=_mean(grouped[VARIANCE]),
+                    pct=_mean(grouped[PROFIT_PCT], 3),
+                    variance_pct=_mean(grouped[PROFIT_VAR], 3),
+                    ytd=_mean(profit_ytd),
+                    ytd_pct=_mean(profit_ytd_pct, 3),
+                ),
+            )
+        ),
         currency=portfolio.currency,
     )

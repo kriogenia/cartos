@@ -44,18 +44,24 @@ class Profit(BaseModel):
 
 
 class Row(BaseModel):
-    year: int
-    month: int | None = Field(default=None)
-    day: int | None = Field(default=None)
-
     contribution: Decimal = Field(default=ZERO)
     charge: Decimal = Field(default=ZERO)
     value: Decimal = Field(default=ZERO)
-
     investment: Decimal = Field(default=ZERO)
     profit: Profit = Field(default_factory=Profit)
 
 
+class DataRow(Row):
+    year: int
+    month: int | None = Field(default=None)
+    day: int | None = Field(default=None)
+
+
+class Aggregation(BaseModel):
+    mean: Row
+
+
 class Report(BaseModel):
-    data: list[Row]
+    data: list[DataRow]
+    aggregations: Aggregation
     currency: str

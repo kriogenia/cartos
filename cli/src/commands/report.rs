@@ -33,7 +33,7 @@ impl MyCommand for Command {
             "YTD",
             "YTD%",
         );
-        println!("{}", style(headline).bold().black().bg(Color::Cyan),);
+        println!("{}", style(headline).bold().black().bg(Color::Cyan));
 
         for (i, row) in report.data.iter().enumerate() {
             let mut line = style(format!(
@@ -56,6 +56,23 @@ impl MyCommand for Command {
 
             println!("{line}");
         }
+
+        let mean = format!(
+            "{:>12}{:>11}{symbol}{:>11}{symbol}{:>11}{symbol}{:>11}{symbol}{:>11}{symbol}{:>11}%{:>11}{symbol}{:>11}%{:>11}{symbol}{:>11}%  ",
+            "Mean",
+            report.aggregations.mean.contribution,
+            report.aggregations.mean.charge,
+            report.aggregations.mean.value,
+            report.aggregations.mean.investment,
+            report.aggregations.mean.profit.amount,
+            report.aggregations.mean.profit.pct,
+            report.aggregations.mean.profit.variance,
+            report.aggregations.mean.profit.variance_pct,
+            report.aggregations.mean.profit.ytd,
+            report.aggregations.mean.profit.ytd_pct,
+        );
+        println!("{}", style(mean).bold().cyan().bg(Color::Black));
+
         println!();
 
         Ok(())

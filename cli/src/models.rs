@@ -39,6 +39,15 @@ pub struct Profit {
 
 #[derive(Deserialize, Debug)]
 pub struct Row {
+    pub contribution: String,
+    pub charge: String,
+    pub value: String,
+    pub investment: String,
+    pub profit: Profit,
+}
+
+#[derive(Deserialize, Debug)]
+pub struct DataRow {
     pub year: i32,
     pub month: Option<i32>,
     pub day: Option<i32>,
@@ -49,7 +58,7 @@ pub struct Row {
     pub profit: Profit,
 }
 
-impl Row {
+impl DataRow {
     pub fn date(&self) -> String {
         let mut date = self.year.to_string();
         if let Some(month) = self.month {
@@ -63,7 +72,13 @@ impl Row {
 }
 
 #[derive(Deserialize, Debug)]
+pub struct Aggregation {
+    pub mean: Row,
+}
+
+#[derive(Deserialize, Debug)]
 pub struct Report {
-    pub data: Vec<Row>,
+    pub data: Vec<DataRow>,
+    pub aggregations: Aggregation,
     pub currency: Currency,
 }
