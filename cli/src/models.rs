@@ -11,16 +11,16 @@ pub struct Portfolio {
     pub investment: String,
     pub profit: String,
     pub profit_percent: Option<String>,
-    pub average_variance: String,
 }
 
 #[derive(Deserialize, Debug)]
 pub struct Profit {
-    pub raw: String,
-    pub percent: String,
+    pub amount: String,
     pub variance: String,
+    pub pct: String,
+    pub variance_pct: String,
     pub ytd: String,
-    pub ytd_percent: String,
+    pub ytd_pct: String,
 }
 
 #[derive(Deserialize, Debug)]
@@ -33,7 +33,6 @@ pub struct Row {
     pub value: String,
     pub investment: String,
     pub profit: Profit,
-    pub variance: String,
 }
 
 #[derive(Deserialize, Debug)]

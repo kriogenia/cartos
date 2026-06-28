@@ -73,10 +73,12 @@ def generate_report(portfolio: Portfolio, group_by: Period = Period.MONTH) -> Re
     grouped[PROFIT_YTD] = _ytd(grouped, PROFIT)
     grouped[PROFIT_YTD_PCT] = _ytd(grouped, PROFIT_PCT)
 
+    # TODO: aggregations
+
     return Report(
         data=[
             Row(
-                year=getattr(row, YEAR, None),
+                year=getattr(row, YEAR),
                 month=getattr(row, MONTH, None),
                 day=getattr(row, DAY, None),
                 contribution=getattr(row, EntryType.CONTRIBUTION, Decimal(0)),
@@ -84,13 +86,13 @@ def generate_report(portfolio: Portfolio, group_by: Period = Period.MONTH) -> Re
                 value=getattr(row, AMOUNT, Decimal(0)),
                 investment=getattr(row, INVESTMENT, Decimal(0)),
                 profit=Profit(
-                    raw=getattr(row, PROFIT, Decimal(0)),
-                    percent=getattr(row, PROFIT_PCT, None),
-                    variance=getattr(row, PROFIT_VAR, None),
+                    amount=getattr(row, PROFIT, Decimal(0)),
+                    variance=getattr(row, VARIANCE, None),
+                    pct=getattr(row, PROFIT_PCT, None),
+                    variance_pct=getattr(row, PROFIT_VAR, None),
                     ytd=getattr(row, PROFIT_YTD, Decimal(0)),
-                    ytd_percent=getattr(row, PROFIT_YTD_PCT, Decimal(0)),
+                    ytd_pct=getattr(row, PROFIT_YTD_PCT, Decimal(0)),
                 ),
-                variance=getattr(row, VARIANCE, None),
             )
             for row in grouped.itertuples()
         ]

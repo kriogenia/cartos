@@ -74,9 +74,9 @@ class PortfolioPublic(PortfolioBase):
 
     @computed_field  # type: ignore[misc]
     @cached_property
-    def amount(self) -> Decimal | Literal[0]:
+    def amount(self) -> Decimal:
         entries = sorted(self.entries, key=lambda e: e.date, reverse=True)
-        return next((e.amount for e in entries if e.type == EntryType.VALUE), 0)
+        return next(e.amount for e in entries if e.type == EntryType.VALUE)
 
     @computed_field  # type: ignore[misc]
     @cached_property
@@ -91,18 +91,10 @@ class PortfolioPublic(PortfolioBase):
         return self.amount - self.investment
 
     @computed_field
-    def profit_percent(self) -> Decimal | None:
-        if self.investment == 0:
-            return None
+    def profit_percent(self) -> Decimal:
         result = Decimal(self.profit * 100 / self.investment)
-        return round(result, 2)
-
-    @computed_field
-    def average_variance(self) -> Decimal:
-        variances = [e2.amount - e1.amount for e1, e2 in pairwise(self.entries)]
-        result = sum(variances) / Decimal(len(variances))
         return round(result, 2)
 
 
 class PortfolioCreate(PortfolioBase):
-    amount: Decimal | None = Field(default=None, gt=0)
+    amount: Decimal = Field(gt=0)

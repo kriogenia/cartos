@@ -42,10 +42,6 @@ impl MyCommand for Command {
             "  {:20}{:>8}{symbol} ({profit})",
             "Profit:", portfolio.profit
         );
-        println!(
-            "  {:20}{:>8}{symbol}",
-            "Monthly variance:", portfolio.average_variance
-        );
         println!();
 
         Ok(())
