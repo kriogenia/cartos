@@ -1,0 +1,11 @@
+# Install dependencies
+install:
+  npm install
+
+# Start the Vite dev server
+run:
+  npm run dev
+
+# Build static files
+build:
+  npm run build
