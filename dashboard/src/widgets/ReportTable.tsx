@@ -1,7 +1,7 @@
 import { useReport } from '../hooks/useReport'
 import { LoadingSpinner } from '../components/LoadingSpinner'
 import { ErrorBanner } from '../components/ErrorBanner'
-import { DataRow, MeanRow } from '../types/api'
+import type { DataRow, MeanRow } from '../types/api'
 
 interface Props {
   portfolioName: string

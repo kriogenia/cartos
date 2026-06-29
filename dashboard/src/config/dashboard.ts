@@ -1,4 +1,4 @@
-import { WidgetConfig } from '../types/dashboard'
+import type { WidgetConfig } from '../types/dashboard'
 import { PortfolioCard } from '../widgets/PortfolioCard'
 import { ReportTable } from '../widgets/ReportTable'
 import { ProfitChart } from '../widgets/ProfitChart'

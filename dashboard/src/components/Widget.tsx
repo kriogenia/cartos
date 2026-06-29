@@ -1,4 +1,4 @@
-import { WidgetConfig } from '../types/dashboard'
+import type { WidgetConfig } from '../types/dashboard'
 import { PORTFOLIO_NAME } from '../config/dashboard'
 
 interface Props {

@@ -1,5 +1,5 @@
 import { useState, useEffect } from 'react'
-import { Report, Period } from '../types/api'
+import type { Report, Period } from '../types/api'
 
 interface State {
   data: Report | null

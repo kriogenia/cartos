@@ -11,7 +11,7 @@ import {
 import { useReport } from '../hooks/useReport'
 import { LoadingSpinner } from '../components/LoadingSpinner'
 import { ErrorBanner } from '../components/ErrorBanner'
-import { Period, DataRow } from '../types/api'
+import type { Period, DataRow } from '../types/api'
 
 interface Props {
   portfolioName: string
@@ -81,7 +81,10 @@ export function ProfitChart({ portfolioName }: Props) {
                   color: '#cad3f5',
                   fontSize: 12,
                 }}
-                formatter={(value: number) => [`${currency}${value.toLocaleString('en-US', { minimumFractionDigits: 2 })}`, 'Profit']}
+                formatter={(value) => {
+                  const n = typeof value === 'number' ? value : parseFloat(String(value))
+                  return [`${currency}${n.toLocaleString('en-US', { minimumFractionDigits: 2 })}`, 'Profit']
+                }}
               />
               <Line
                 type="monotone"

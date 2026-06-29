@@ -1,5 +1,5 @@
 import { useState, useEffect } from 'react'
-import { Portfolio } from '../types/api'
+import type { Portfolio } from '../types/api'
 
 interface State {
   data: Portfolio | null
