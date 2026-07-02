@@ -23,6 +23,9 @@ def get_portfolio(name: str, session: SessionDep):
     response_model_exclude_none=True,
 )
 def post_portfolio(dto: PortfolioCreate, session: SessionDep):
-    if service.get_portfolio(session, dto.name):
-        raise HTTPException(status_code=400, detail="Name already used")
     return service.create_portfolio(session, dto)
+
+
+@router.delete(path="", status_code=status.HTTP_204_NO_CONTENT)
+def delete_portfolio(name: str, session: SessionDep):
+    service.delete_portfolio(session, name)
