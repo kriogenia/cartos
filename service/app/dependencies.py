@@ -1,21 +1,33 @@
+from functools import lru_cache
 from typing import Annotated
 
 import sqlmodel
 from fastapi import Depends
+from sqlalchemy import Engine
 from sqlmodel import Session, SQLModel
 
-sqlite_file_name = "database.db"
-sqlite_url = f"sqlite:///{sqlite_file_name}"
+from app.settings import Settings
 
-connect_args = {"check_same_thread": False}
-engine = sqlmodel.create_engine(sqlite_url, connect_args=connect_args)
+
+@lru_cache(1)
+def get_settings() -> Settings:
+    return Settings()
+
+
+@lru_cache(1)
+def get_engine(settings: Annotated[Settings | None, Depends(get_settings)] = None) -> Engine:
+    settings = settings or get_settings()
+    return sqlmodel.create_engine(settings.DB_URL, connect_args={"check_same_thread": False})
+
+
+EngineDep = Annotated[Engine, Depends(get_engine)]
 
 
 def create_db_and_tables():
-    SQLModel.metadata.create_all(engine)
+    SQLModel.metadata.create_all(get_engine(get_settings()))
 
 
-def get_session():
+def get_session(engine: EngineDep):
     with Session(engine) as session:
         yield session
 

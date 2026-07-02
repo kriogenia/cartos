@@ -4,13 +4,13 @@ from decimal import Decimal
 
 from sqlmodel import Session
 
-from app.dependencies import create_db_and_tables, engine
+from app.dependencies import create_db_and_tables, get_engine
 from app.portfolio.models import Currency, Portfolio
 
 create_db_and_tables()
 
 
-with Session(engine) as session:
+with Session(get_engine()) as session:
     portfolio = Portfolio(
         name="moderado",
         creation_date=date(2025, 7, 29),
