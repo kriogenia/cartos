@@ -1,10 +1,11 @@
 from datetime import date
+from itertools import groupby
 
 from fastapi import APIRouter, HTTPException, status
 from sqlmodel import Session
 
 from app.dependencies import SessionDep
-from app.portfolio.entries.models import Entry, EntryCreate, EntryPublic, EntryType
+from app.portfolio.entries.models import Day, Days, Entry, EntryCreate, EntryPatch, EntryPublic, EntryType
 from app.portfolio.router import PORTFOLIO_PATH
 from app.portfolio.service import get_portfolio
 
@@ -36,6 +37,35 @@ def _remove_entry(type: EntryType, portfolio_name: str, date: date, session: Ses
 
     _ = portfolio.remove_entry(type, date)
     session.commit()
+
+
+@router.patch("/{date}", response_model=Day)
+def patch_day(portfolio_name: str, date: date, dto: EntryPatch, session: SessionDep):
+    portfolio = get_portfolio(session, portfolio_name)
+    if not portfolio:
+        raise HTTPException(status_code=404, detail="Portfolio not found")
+
+    day = Day(date=date)
+    for entry_type, entry in dto.to_entries():
+        _add_entry(entry_type, portfolio_name, date, entry, session)
+        setattr(day, entry_type.field(), entry.amount)
+    return day
+
+
+@router.get("/days", response_model=Days)
+def get_days(portfolio_name: str, session: SessionDep):
+    portfolio = get_portfolio(session, portfolio_name)
+    if not portfolio:
+        raise HTTPException(status_code=404, detail="Portfolio not found")
+
+    days = []
+    for day, entries in groupby(portfolio.entries, key=lambda e: e.date):
+        day = Day(date=day)
+        for entry in entries:
+            setattr(day, entry.type.field(), entry.amount)
+        days.append(day)
+
+    return Days(days=days)
 
 
 def new_crud(key: str, type: EntryType) -> APIRouter:

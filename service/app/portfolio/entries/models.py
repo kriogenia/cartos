@@ -2,7 +2,10 @@ import datetime
 from decimal import Decimal
 from enum import StrEnum
 
-from sqlmodel import Column, Field, Numeric, SQLModel
+from pydantic import BaseModel
+from sqlmodel import Field, SQLModel
+
+from app.util import DateField, DecimalField, DecimalOrNoneField, DecimalOrZeroField
 
 
 class EntryType(StrEnum):
@@ -10,15 +13,24 @@ class EntryType(StrEnum):
     CONTRIBUTION = "CONT"
     VALUE = "VAL"
 
+    def field(self) -> str:
+        match self:
+            case EntryType.CHARGE:
+                return "charge"
+            case EntryType.CONTRIBUTION:
+                return "contribution"
+            case EntryType.VALUE:
+                return "amount"
+
 
 class EntryBase(SQLModel):
-    amount: Decimal = Field(sa_column=Column(Numeric(10, 2)), decimal_places=2)
+    amount: Decimal = DecimalField
     description: str | None = Field(default=None)
 
 
 class Entry(EntryBase, table=True):
     id: int | None = Field(default=None, primary_key=True)
-    date: datetime.date = Field(default_factory=datetime.date.today)
+    date: datetime.date = DateField
 
     type: EntryType
 
@@ -29,8 +41,32 @@ class Entry(EntryBase, table=True):
 
 
 class EntryPublic(EntryBase):
-    date: datetime.date = Field(default_factory=datetime.date.today)
+    date: datetime.date = DateField
 
 
 class EntryCreate(EntryBase):
     pass
+
+
+class EntryPatch(BaseModel):
+    amount: Decimal | None = DecimalOrNoneField
+    contribution: Decimal | None = DecimalOrNoneField
+    charge: Decimal | None = DecimalOrNoneField
+
+    def to_entries(self) -> list[tuple[EntryType, EntryCreate]]:
+        return [
+            (entry, EntryCreate(amount=getattr(self, entry.field())))
+            for entry in EntryType
+            if hasattr(self, entry.field())
+        ]
+
+
+class Day(BaseModel):
+    date: datetime.date
+    contribution: Decimal = DecimalOrZeroField
+    charge: Decimal = DecimalOrZeroField
+    amount: Decimal = DecimalOrZeroField
+
+
+class Days(BaseModel):
+    days: list[Day]

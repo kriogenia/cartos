@@ -1,0 +1,18 @@
+name: Override day
+description: Overrides the specific amounts of a day
+method: PATCH
+url: http://localhost:8000/v1/portfolio/:portfolio/2025-12-03
+body:
+  content: |-
+    {
+      "amount": 5122,
+      "contribution": 15,
+      "charge": 2.10
+    }
+  content_type: application/json
+headers:
+- name: content-type
+  value: application/json
+path_params:
+- name: portfolio
+  value: bootstrap
