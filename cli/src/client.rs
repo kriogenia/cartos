@@ -42,6 +42,13 @@ impl Client {
             .await?)
     }
 
+    pub async fn delete_portfolio(&self, portfolio: &str) -> Result<()> {
+        let url = format!("{}/v1/portfolio/{portfolio}", self.base_path);
+        let url = Url::parse(&url).map_err(|source| RequestError::InvalidUrl { url, source })?;
+        self.client.delete(url).send().await?.error_for_status()?;
+        Ok(())
+    }
+
     pub async fn put_portfolio_amount(
         &self,
         portfolio: &str,

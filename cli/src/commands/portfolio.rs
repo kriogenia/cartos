@@ -1,6 +1,7 @@
 use chrono::{Local, NaiveDate, ParseError};
 use clap::{Args, Subcommand};
 use console::style;
+use inquire::Confirm;
 
 use crate::{client::Client, commands::MyCommand, errors::RequestError};
 
@@ -20,6 +21,8 @@ pub struct Command {
 pub enum Action {
     /// Get portfolio information
     Get,
+    /// Deletes the specified portfolio
+    Delete,
     /// Set portfolio amount
     Set {
         /// New value for the portfolio
@@ -38,6 +41,7 @@ impl MyCommand for Command {
 
         match self.action {
             Action::Get => self.get(&client).await,
+            Action::Delete => self.delete(&client).await,
             Action::Set { amount } => {
                 self.set(&client, amount).await?;
                 self.get(&client).await
@@ -79,6 +83,18 @@ impl Command {
             "Profit:", portfolio.profit
         );
         println!();
+
+        Ok(())
+    }
+
+    async fn delete(&self, client: &Client) -> miette::Result<()> {
+        match Confirm::new(&format!("Do you want to want delete {}?", self.name))
+            .with_default(false)
+            .prompt()
+        {
+            Ok(true) => client.delete_portfolio(&self.name).await?,
+            _ => println!("Aborting..."),
+        }
 
         Ok(())
     }
