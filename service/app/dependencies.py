@@ -23,8 +23,9 @@ def get_engine(settings: Annotated[Settings | None, Depends(get_settings)] = Non
 EngineDep = Annotated[Engine, Depends(get_engine)]
 
 
-def create_db_and_tables():
-    SQLModel.metadata.create_all(get_engine(get_settings()))
+def create_db_and_tables(engine: Engine | None = None):
+    engine = engine or get_engine()
+    SQLModel.metadata.create_all(engine)
 
 
 def get_session(engine: EngineDep):
