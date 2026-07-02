@@ -9,4 +9,4 @@ params:
   value: year
 path_params:
 - name: portfolio
-  value: moderado
+  value: bootstrap

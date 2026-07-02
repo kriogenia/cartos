@@ -1,7 +1,7 @@
 name: Add contribution
 description: Add a new contribution in a specific date
 method: PUT
-url: http://localhost:8000/v1/portfolio/test/contribution/2025-12-03
+url: http://localhost:8000/v1/portfolio/:portfolio/contribution/2025-12-03
 body:
   content: |-
     {
@@ -11,3 +11,6 @@ body:
 headers:
 - name: content-type
   value: application/json
+path_params:
+- name: portfolio
+  value: bootstrap

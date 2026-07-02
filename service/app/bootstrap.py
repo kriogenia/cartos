@@ -11,11 +11,7 @@ create_db_and_tables()
 
 
 with Session(get_engine()) as session:
-    portfolio = Portfolio(
-        name="moderado",
-        creation_date=date(2025, 7, 29),
-        currency=Currency.EUR,
-    )
+    portfolio = Portfolio(name="bootstrap", creation_date=date(2025, 7, 29), currency=Currency.EUR, provider="SomeBank")
 
     portfolio.contribute(date(2025, 7, 29), Decimal("5000.00"))
     portfolio.set_amount(date(2025, 7, 31), Decimal("5005.62"))

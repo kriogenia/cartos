@@ -17,7 +17,7 @@ class PortfolioBase(SQLModel):
     name: str = Field(index=True, primary_key=True)
     creation_date: date = Field(default_factory=date.today)
     currency: Currency
-    # TODO: entidad
+    provider: str = Field(min_length=1)
 
 
 class Portfolio(PortfolioBase, table=True):

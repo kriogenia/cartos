@@ -8,6 +8,7 @@ body:
       "name": "test",
       "creation_date": "2025-07-14",
       "currency": "EUR",
+      "provider": "Test Group",
       "amount": 5000
     }
   content_type: application/json
