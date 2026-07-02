@@ -58,6 +58,12 @@ class Portfolio(PortfolioBase, table=True):
         self.entries.append(entry)
         return entry
 
+    def remove_entry(self, type: EntryType, date: date) -> Entry | None:
+        if entry := self.get_entry(date, type):
+            self.entries.remove(entry)
+            return entry
+        return None
+
 
 class PortfolioPublic(PortfolioBase):
     entries: list[Entry] = Field(default_factory=list, exclude=True)

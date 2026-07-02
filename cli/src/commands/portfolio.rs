@@ -98,6 +98,7 @@ impl Command {
     }
 
     fn date(&self) -> miette::Result<String> {
+        // TODO: accept yesterday and today
         let date = self
             .date
             .clone()

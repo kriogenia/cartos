@@ -1,0 +1,18 @@
+name: Delete amount
+description: Delete a new amount in a specific date
+method: DELETE
+url: http://localhost:8000/v1/portfolio/:portfolio/amount/:date
+body:
+  content: |-
+    {
+      "amount": 5123
+    }
+  content_type: application/json
+headers:
+- name: content-type
+  value: application/json
+path_params:
+- name: portfolio
+  value: bootstrap
+- name: date
+  value: '2027-07-01'

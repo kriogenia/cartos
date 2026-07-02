@@ -1,6 +1,6 @@
 from datetime import date
 
-from fastapi import APIRouter, HTTPException
+from fastapi import APIRouter, HTTPException, status
 from sqlmodel import Session
 
 from app.dependencies import SessionDep
@@ -29,28 +29,29 @@ def _add_entry(
     return entry
 
 
-@router.put(
-    path="/amount/{date}",
-    response_model=EntryPublic,
-    response_model_exclude_none=True,
-)
-def put_amount(portfolio_name: str, date: date, dto: EntryCreate, session: SessionDep):
-    return _add_entry(EntryType.VALUE, portfolio_name, date, dto, session)
+def _remove_entry(type: EntryType, portfolio_name: str, date: date, session: Session):
+    portfolio = get_portfolio(session, portfolio_name)
+    if not portfolio:
+        raise HTTPException(status_code=404, detail="Portfolio not found")
+
+    _ = portfolio.remove_entry(type, date)
+    session.commit()
 
 
-@router.put(
-    path="/contribution/{date}",
-    response_model=EntryPublic,
-    response_model_exclude_none=True,
-)
-def put_contr(portfolio_name: str, date: date, dto: EntryCreate, session: SessionDep):
-    return _add_entry(EntryType.CONTRIBUTION, portfolio_name, date, dto, session)
+def new_crud(key: str, type: EntryType) -> APIRouter:
+    router = APIRouter(prefix=f"/{key}")
+
+    @router.put(path="/{date}", response_model=EntryPublic, response_model_exclude_none=True)
+    def put(portfolio_name: str, date: date, dto: EntryCreate, session: SessionDep):
+        return _add_entry(type, portfolio_name, date, dto, session)
+
+    @router.delete(path="/{date}", status_code=status.HTTP_204_NO_CONTENT)
+    def delete_amount(portfolio_name: str, date: date, session: SessionDep):
+        return _remove_entry(type, portfolio_name, date, session)
+
+    return router
 
 
-@router.put(
-    path="/charge/{date}",
-    response_model=EntryPublic,
-    response_model_exclude_none=True,
-)
-def put_charge(portfolio_name: str, date: date, dto: EntryCreate, session: SessionDep):
-    return _add_entry(EntryType.CHARGE, portfolio_name, date, dto, session)
+router.include_router(new_crud("amount", EntryType.VALUE))
+router.include_router(new_crud("contribution", EntryType.CONTRIBUTION))
+router.include_router(new_crud("charge", EntryType.CHARGE))

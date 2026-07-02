@@ -1,4 +1,4 @@
-from fastapi import APIRouter, HTTPException
+from fastapi import APIRouter, HTTPException, status
 
 from app.dependencies import SessionDep
 from app.portfolio import service
@@ -16,7 +16,12 @@ def get_portfolio(name: str, session: SessionDep):
     raise HTTPException(status_code=404, detail="Portfolio not found")
 
 
-@router.post(path="", response_model=PortfolioPublic, response_model_exclude_none=True)
+@router.post(
+    path="",
+    status_code=status.HTTP_201_CREATED,
+    response_model=PortfolioPublic,
+    response_model_exclude_none=True,
+)
 def post_portfolio(dto: PortfolioCreate, session: SessionDep):
     if service.get_portfolio(session, dto.name):
         raise HTTPException(status_code=400, detail="Name already used")
