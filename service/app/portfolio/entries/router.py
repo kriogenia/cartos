@@ -35,7 +35,8 @@ def _remove_entry(type: EntryType, portfolio_name: str, date: date, session: Ses
     if not portfolio:
         raise HTTPException(status_code=404, detail="Portfolio not found")
 
-    _ = portfolio.remove_entry(type, date)
+    if entry := portfolio.remove_entry(type, date):
+        session.delete(entry)
     session.commit()
 
 
@@ -50,6 +51,12 @@ def patch_day(portfolio_name: str, date: date, dto: EntryPatch, session: Session
         _add_entry(entry_type, portfolio_name, date, entry, session)
         setattr(day, entry_type.field(), entry.amount)
     return day
+
+
+@router.delete("/{date}", status_code=status.HTTP_204_NO_CONTENT)
+def delete_day(portfolio_name: str, date: date, session: SessionDep):
+    for entry_type in EntryType:
+        _remove_entry(entry_type, portfolio_name, date, session)
 
 
 @router.get("/days", response_model=Days)
