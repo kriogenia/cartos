@@ -2,17 +2,24 @@ use reqwest::Client as RClient;
 use url::Url;
 
 use crate::{
-    client::requests::PutEntry,
+    client::requests::PatchDay,
     errors::RequestError,
-    models::{Portfolio, Report},
+    models::{Day, Portfolio, Report},
 };
 
-mod requests;
+pub mod requests;
 
 const PATH: &str = "http://127.0.0.1:8000";
 
 type Error = RequestError<reqwest::Error>;
 type Result<T> = std::result::Result<T, Error>;
+
+macro_rules! format_url {
+    ($($arg:tt)*) => {{
+        let url = format!($($arg)*);
+        Url::parse(&url).map_err(|source| RequestError::InvalidUrl { url, source })?
+    }}
+}
 
 pub struct Client {
     base_path: String,
@@ -30,8 +37,7 @@ impl Default for Client {
 
 impl Client {
     pub async fn get_portfolio(&self, portfolio: &str) -> Result<Portfolio> {
-        let url = format!("{}/v1/portfolio/{portfolio}", self.base_path);
-        let url = Url::parse(&url).map_err(|source| RequestError::InvalidUrl { url, source })?;
+        let url = format_url!("{}/v1/portfolio/{portfolio}", self.base_path);
         Ok(self
             .client
             .get(url)
@@ -43,35 +49,32 @@ impl Client {
     }
 
     pub async fn delete_portfolio(&self, portfolio: &str) -> Result<()> {
-        let url = format!("{}/v1/portfolio/{portfolio}", self.base_path);
-        let url = Url::parse(&url).map_err(|source| RequestError::InvalidUrl { url, source })?;
+        let url = format_url!("{}/v1/portfolio/{portfolio}", self.base_path);
         self.client.delete(url).send().await?.error_for_status()?;
         Ok(())
     }
 
-    pub async fn put_portfolio_amount(
+    pub async fn patch_portofolio_date(
         &self,
         portfolio: &str,
-        amount: f32,
         date: &str,
-    ) -> Result<()> {
-        self.put_portfolio_entry(portfolio, "amount", amount, date)
-            .await
-    }
+        request: PatchDay,
+    ) -> Result<Day> {
+        let url = format_url!("{}/v1/portfolio/{portfolio}/{date}", self.base_path);
 
-    pub async fn put_portfolio_contribution(
-        &self,
-        portfolio: &str,
-        amount: f32,
-        date: &str,
-    ) -> Result<()> {
-        self.put_portfolio_entry(portfolio, "contribution", amount, date)
-            .await
+        Ok(self
+            .client
+            .patch(url)
+            .json(&request)
+            .send()
+            .await?
+            .error_for_status()?
+            .json::<Day>()
+            .await?)
     }
 
     pub async fn get_report(&self, portfolio: &str, period: Option<String>) -> Result<Report> {
-        let url = format!("{}/v1/portfolio/{portfolio}/report", self.base_path);
-        let url = Url::parse(&url).map_err(|source| RequestError::InvalidUrl { url, source })?;
+        let url = format_url!("{}/v1/portfolio/{portfolio}/report", self.base_path);
 
         let mut request = self.client.get(url);
         if let Some(period) = period {
@@ -79,26 +82,5 @@ impl Client {
         }
 
         Ok(request.send().await?.json::<Report>().await?)
-    }
-
-    async fn put_portfolio_entry(
-        &self,
-        portfolio: &str,
-        entry: &str,
-        amount: f32,
-        date: &str,
-    ) -> Result<()> {
-        let url = format!("{}/v1/portfolio/{portfolio}/{entry}/{date}", self.base_path);
-        let url = Url::parse(&url).map_err(|source| RequestError::InvalidUrl { url, source })?;
-
-        let _ = self
-            .client
-            .put(url)
-            .json(&PutEntry { amount })
-            .send()
-            .await?
-            .error_for_status()?;
-
-        Ok(())
     }
 }

@@ -3,7 +3,11 @@ use clap::{Args, Subcommand};
 use console::style;
 use inquire::Confirm;
 
-use crate::{client::Client, commands::MyCommand, errors::RequestError};
+use crate::{
+    client::{Client, requests::PatchDay},
+    commands::MyCommand,
+    errors::RequestError,
+};
 
 #[derive(Debug, Args)]
 pub struct Command {
@@ -26,12 +30,14 @@ pub enum Action {
     /// Set portfolio amount
     Set {
         /// New value for the portfolio
-        amount: f32,
-    },
-    /// Create a portfolio contribution
-    Add {
-        /// New contribution for the portfolio
-        amount: f32,
+        #[arg(default_value=None)]
+        amount: Option<f32>,
+        /// Adds a contribution for the portfolio
+        #[arg(long, default_value=None)]
+        contribution: Option<f32>,
+        /// Signals a charge for the portfolio
+        #[arg(long, default_value=None)]
+        charge: Option<f32>,
     },
 }
 
@@ -42,13 +48,20 @@ impl MyCommand for Command {
         match self.action {
             Action::Get => self.get(&client).await,
             Action::Delete => self.delete(&client).await,
-            Action::Set { amount } => {
-                self.set(&client, amount).await?;
-                self.get(&client).await
-            }
-            Action::Add { amount } => {
-                self.add(&client, amount).await?;
-                self.get(&client).await
+            Action::Set {
+                amount,
+                contribution,
+                charge,
+            } => {
+                self.set(
+                    &client,
+                    PatchDay {
+                        amount,
+                        contribution,
+                        charge,
+                    },
+                )
+                .await
             }
         }
     }
@@ -99,17 +112,17 @@ impl Command {
         Ok(())
     }
 
-    async fn set(&self, client: &Client, amount: f32) -> miette::Result<()> {
-        client
-            .put_portfolio_amount(&self.name, amount, &self.date()?)
+    async fn set(&self, client: &Client, request: PatchDay) -> miette::Result<()> {
+        let date = &self.date()?;
+        let day = client
+            .patch_portofolio_date(&self.name, date, request)
             .await?;
-        Ok(())
-    }
 
-    async fn add(&self, client: &Client, amount: f32) -> miette::Result<()> {
-        client
-            .put_portfolio_contribution(&self.name, amount, &self.date()?)
-            .await?;
+        println!("{date}:");
+        println!("\tContribution: {}", day.contribution);
+        println!("\tCharge: {}", day.charge);
+        println!("\tAmount: {}", day.amount);
+
         Ok(())
     }
 

@@ -38,6 +38,13 @@ pub struct Profit {
 }
 
 #[derive(Deserialize, Debug)]
+pub struct Day {
+    pub contribution: String,
+    pub charge: String,
+    pub amount: String,
+}
+
+#[derive(Deserialize, Debug)]
 pub struct Row {
     pub contribution: String,
     pub charge: String,

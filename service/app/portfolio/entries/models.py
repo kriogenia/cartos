@@ -54,10 +54,9 @@ class EntryPatch(BaseModel):
     charge: Decimal | None = DecimalOrNoneField
 
     def to_entries(self) -> list[tuple[EntryType, EntryCreate]]:
+        # TODO: instead of ignoring explicit nulls, enforce deletion of the entry
         return [
-            (entry, EntryCreate(amount=getattr(self, entry.field())))
-            for entry in EntryType
-            if hasattr(self, entry.field())
+            (entry, EntryCreate(amount=amount)) for entry in EntryType if (amount := getattr(self, entry.field(), None))
         ]
 
 

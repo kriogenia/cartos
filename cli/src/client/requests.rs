@@ -1,6 +1,8 @@
 use serde::Serialize;
 
 #[derive(Serialize)]
-pub(super) struct PutEntry {
-    pub amount: f32,
+pub struct PatchDay {
+    pub amount: Option<f32>,
+    pub contribution: Option<f32>,
+    pub charge: Option<f32>,
 }
