@@ -1,6 +1,7 @@
 from decimal import Decimal
 
 import pandas as pd
+from scipy.stats import gmean
 
 from app.portfolio.entries.models import EntryType
 from app.portfolio.models import Portfolio
@@ -66,6 +67,12 @@ def _mean(s: pd.Series, ndigits: int = 2) -> Decimal:
     return round(Decimal(s.mean()), ndigits)
 
 
+def _gmean(s: pd.Series, ndigits: int = 3) -> Decimal:
+    shift_return = float(abs(s.min()) + 1)
+    shifted = s.astype(float) + shift_return
+    return round(Decimal(gmean(shifted) - shift_return), ndigits)
+
+
 def generate_report(portfolio: Portfolio, group_by: Period = Period.MONTH) -> Report:
     df = _to_df(portfolio)
 
@@ -85,6 +92,8 @@ def generate_report(portfolio: Portfolio, group_by: Period = Period.MONTH) -> Re
     grouped[RETURN_YTD], profit_ytd_pct = _ytd(grouped, TOTAL_RETURN)
 
     return Report(
+        periodic_return=_gmean(grouped[PERIOD_RETURN]),
+        currency=portfolio.currency,
         data=[
             DataRow(
                 year=getattr(row, YEAR),
@@ -116,7 +125,6 @@ def generate_report(portfolio: Portfolio, group_by: Period = Period.MONTH) -> Re
                 profit_ytd=_mean(profit_ytd),
                 return_ytd=_mean(profit_ytd_pct, 3),
             )
-            # TODO: periodic_return, growth_factor?, max_historic, drawdown
+            # TODO: periodic_return, growth_factor?, max.value
         ),
-        currency=portfolio.currency,
     )

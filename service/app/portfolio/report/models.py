@@ -56,6 +56,7 @@ class Aggregation(BaseModel):
 
 
 class Report(BaseModel):
+    periodic_return: Percent
+    currency: str
     data: list[DataRow]
     aggregations: Aggregation
-    currency: str
