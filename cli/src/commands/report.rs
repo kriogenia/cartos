@@ -26,7 +26,7 @@ impl MyCommand for Command {
     async fn run(self) -> miette::Result<()> {
         let client = Client::default();
         let period = self.period.map(|p| p.to_string());
-        let report = client.get_report(&self.portfolio, period).await?;
+        let report = client.get_report(&self.portfolio, period.as_ref()).await?;
 
         let symbol = report.currency.symbol();
 
@@ -36,15 +36,15 @@ impl MyCommand for Command {
             "{:>12}{:>12}{:>12}{:>12}{:>12}{:>12}{:>12}{:>12}{:>12}{:>12}{:>12}  ",
             "Date",
             "Input",
-            "Charge",
+            "Fee",
             "Value",
             "Investment",
             "Profit",
-            "Profit%",
-            "Variance",
-            "Variance%",
-            "YTD",
-            "YTD%",
+            "Total Rt",
+            "Change",
+            "Period Rt",
+            "YTD Prf",
+            "YTD Rt",
         );
         println!("{}", style(headline).bold().black().bg(Color::Cyan));
 
@@ -53,15 +53,15 @@ impl MyCommand for Command {
                 "{:>12}{:>11}{symbol}{:>11}{symbol}{:>11}{symbol}{:>11}{symbol}{:>11}{symbol}{:>11}%{:>11}{symbol}{:>11}%{:>11}{symbol}{:>11}%  ",
                 row.date(),
                 row.contribution,
-                row.charge,
+                row.fee,
                 row.value,
                 row.investment,
-                row.profit.amount,
-                row.profit.pct,
-                row.profit.variance,
-                row.profit.variance_pct,
-                row.profit.ytd,
-                row.profit.ytd_pct,
+                row.profit,
+                row.total_return,
+                row.change,
+                row.period_return,
+                row.profit_ytd,
+                row.return_ytd,
             ));
             if i % 2 != 0 {
                 line = line.bg(Color::TrueColor(36, 39, 58)); // Macchiato Base
@@ -74,15 +74,15 @@ impl MyCommand for Command {
             "{:>12}{:>11}{symbol}{:>11}{symbol}{:>11}{symbol}{:>11}{symbol}{:>11}{symbol}{:>11}%{:>11}{symbol}{:>11}%{:>11}{symbol}{:>11}%  ",
             "Mean",
             report.aggregations.mean.contribution,
-            report.aggregations.mean.charge,
+            report.aggregations.mean.fee,
             report.aggregations.mean.value,
             report.aggregations.mean.investment,
-            report.aggregations.mean.profit.amount,
-            report.aggregations.mean.profit.pct,
-            report.aggregations.mean.profit.variance,
-            report.aggregations.mean.profit.variance_pct,
-            report.aggregations.mean.profit.ytd,
-            report.aggregations.mean.profit.ytd_pct,
+            report.aggregations.mean.profit,
+            report.aggregations.mean.total_return,
+            report.aggregations.mean.change,
+            report.aggregations.mean.period_return,
+            report.aggregations.mean.profit_ytd,
+            report.aggregations.mean.return_ytd,
         );
         println!("{}", style(mean).bold().cyan().bg(Color::Black));
 

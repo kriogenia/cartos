@@ -125,6 +125,5 @@ def generate_report(portfolio: Portfolio, group_by: Period = Period.MONTH) -> Re
                 profit_ytd=_mean(profit_ytd),
                 return_ytd=_mean(profit_ytd_pct, 3),
             )
-            # TODO: periodic_return, growth_factor?, max.value
         ),
     )

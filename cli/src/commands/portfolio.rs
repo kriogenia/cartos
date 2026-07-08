@@ -74,7 +74,7 @@ impl Command {
         let symbol = portfolio.currency.symbol();
 
         let profit: f32 = portfolio.profit.parse().expect("valid number");
-        let profit_percent = portfolio.profit_percent.unwrap_or("-".to_string());
+        let profit_percent = portfolio.total_return.unwrap_or("-".to_string());
         let profit = match profit {
             0.0 => style(profit_percent),
             0.0.. => style(format!("+{profit_percent}{symbol}")).green(),
@@ -89,7 +89,7 @@ impl Command {
             style(portfolio.name).bold().cyan(),
             style(format!("({})", portfolio.creation_date)).dim()
         );
-        println!("  {:20}{:>8}{symbol}", "Current value:", portfolio.amount);
+        println!("  {:20}{:>8}{symbol}", "Current value:", portfolio.value);
         println!("  {:20}{:>8}{symbol}", "Investment:", portfolio.investment);
         println!(
             "  {:20}{:>8}{symbol} ({profit})",
@@ -120,8 +120,8 @@ impl Command {
 
         println!("{date}:");
         println!("\tContribution: {}", day.contribution);
-        println!("\tCharge: {}", day.charge);
-        println!("\tAmount: {}", day.amount);
+        println!("\tFee: {}", day.fee);
+        println!("\tValue: {}", day.value);
 
         Ok(())
     }

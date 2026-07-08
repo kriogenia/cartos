@@ -73,7 +73,7 @@ impl Client {
             .await?)
     }
 
-    pub async fn get_report(&self, portfolio: &str, period: Option<String>) -> Result<Report> {
+    pub async fn get_report(&self, portfolio: &str, period: Option<&String>) -> Result<Report> {
         let url = format_url!("{}/v1/portfolio/{portfolio}/report", self.base_path);
 
         let mut request = self.client.get(url);

@@ -21,53 +21,39 @@ pub struct Portfolio {
     pub name: String,
     pub creation_date: String,
     pub currency: Currency,
-    pub amount: String,
+    pub value: String,
     pub investment: String,
     pub profit: String,
-    pub profit_percent: Option<String>,
-}
-
-#[derive(Deserialize, Debug)]
-pub struct Profit {
-    pub amount: String,
-    pub variance: String,
-    pub pct: String,
-    pub variance_pct: String,
-    pub ytd: String,
-    pub ytd_pct: String,
+    pub total_return: Option<String>,
 }
 
 #[derive(Deserialize, Debug)]
 pub struct Day {
     pub contribution: String,
-    pub charge: String,
-    pub amount: String,
-}
-
-#[derive(Deserialize, Debug)]
-pub struct Row {
-    pub contribution: String,
-    pub charge: String,
+    pub fee: String,
     pub value: String,
-    pub investment: String,
-    pub profit: Profit,
 }
 
 #[derive(Deserialize, Debug)]
 pub struct DataRow {
-    pub year: i32,
+    pub year: Option<i32>,
     pub month: Option<i32>,
     pub day: Option<i32>,
     pub contribution: String,
-    pub charge: String,
+    pub fee: String,
     pub value: String,
     pub investment: String,
-    pub profit: Profit,
+    pub profit: String,
+    pub total_return: String,
+    pub change: String,
+    pub period_return: String,
+    pub profit_ytd: String,
+    pub return_ytd: String,
 }
 
 impl DataRow {
     pub fn date(&self) -> String {
-        let mut date = self.year.to_string();
+        let mut date = self.year.map(|y| y.to_string()).unwrap_or_default();
         if let Some(month) = self.month {
             date = format!("{date}-{month:02}");
             if let Some(day) = self.day {
@@ -80,12 +66,12 @@ impl DataRow {
 
 #[derive(Deserialize, Debug)]
 pub struct Aggregation {
-    pub mean: Row,
+    pub mean: DataRow,
 }
 
 #[derive(Deserialize, Debug)]
 pub struct Report {
+    pub currency: Currency,
     pub data: Vec<DataRow>,
     pub aggregations: Aggregation,
-    pub currency: Currency,
 }
