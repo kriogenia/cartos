@@ -49,7 +49,7 @@ def patch_day(portfolio_name: str, date: date, dto: EntryPatch, session: Session
     day = Day(date=date)
     for entry_type, entry in dto.to_entries():
         _add_entry(entry_type, portfolio_name, date, entry, session)
-        setattr(day, entry_type.field(), entry.amount)
+        setattr(day, entry_type, entry.amount)
     return day
 
 
@@ -69,14 +69,14 @@ def get_days(portfolio_name: str, session: SessionDep):
     for day, entries in groupby(portfolio.entries, key=lambda e: e.date):
         day = Day(date=day)
         for entry in entries:
-            setattr(day, entry.type.field(), entry.amount)
+            setattr(day, entry.type, entry.amount)
         days.append(day)
 
     return Days(days=days)
 
 
-def new_crud(key: str, type: EntryType) -> APIRouter:
-    router = APIRouter(prefix=f"/{key}")
+def new_crud(type: EntryType) -> APIRouter:
+    router = APIRouter(prefix=f"/{type}")
 
     @router.put(path="/{date}", response_model=EntryPublic, response_model_exclude_none=True)
     def put(portfolio_name: str, date: date, dto: EntryCreate, session: SessionDep):
@@ -89,6 +89,6 @@ def new_crud(key: str, type: EntryType) -> APIRouter:
     return router
 
 
-router.include_router(new_crud("amount", EntryType.VALUE))
-router.include_router(new_crud("contribution", EntryType.CONTRIBUTION))
-router.include_router(new_crud("charge", EntryType.CHARGE))
+router.include_router(new_crud(EntryType.VALUE))
+router.include_router(new_crud(EntryType.CONTRIBUTION))
+router.include_router(new_crud(EntryType.FEE))

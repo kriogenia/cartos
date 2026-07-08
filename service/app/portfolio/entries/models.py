@@ -9,18 +9,9 @@ from app.util import DateField, DecimalField, DecimalOrNoneField, DecimalOrZeroF
 
 
 class EntryType(StrEnum):
-    CHARGE = "CHRG"
-    CONTRIBUTION = "CONT"
-    VALUE = "VAL"
-
-    def field(self) -> str:
-        match self:
-            case EntryType.CHARGE:
-                return "charge"
-            case EntryType.CONTRIBUTION:
-                return "contribution"
-            case EntryType.VALUE:
-                return "amount"
+    CONTRIBUTION = "contribution"
+    FEE = "fee"
+    VALUE = "value"
 
 
 class EntryBase(SQLModel):
@@ -49,22 +40,20 @@ class EntryCreate(EntryBase):
 
 
 class EntryPatch(BaseModel):
-    amount: Decimal | None = DecimalOrNoneField
+    value: Decimal | None = DecimalOrNoneField
     contribution: Decimal | None = DecimalOrNoneField
-    charge: Decimal | None = DecimalOrNoneField
+    fee: Decimal | None = DecimalOrNoneField
 
     def to_entries(self) -> list[tuple[EntryType, EntryCreate]]:
         # TODO: instead of ignoring explicit nulls, enforce deletion of the entry
-        return [
-            (entry, EntryCreate(amount=amount)) for entry in EntryType if (amount := getattr(self, entry.field(), None))
-        ]
+        return [(entry, EntryCreate(amount=amount)) for entry in EntryType if (amount := getattr(self, entry, None))]
 
 
 class Day(BaseModel):
     date: datetime.date
     contribution: Decimal = DecimalOrZeroField
-    charge: Decimal = DecimalOrZeroField
-    amount: Decimal = DecimalOrZeroField
+    fee: Decimal = DecimalOrZeroField
+    value: Decimal = DecimalOrZeroField
 
 
 class Days(BaseModel):

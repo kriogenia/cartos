@@ -1,8 +1,9 @@
 from datetime import date
-from decimal import Decimal
 from enum import StrEnum
 
 from pydantic import BaseModel, Field
+
+from app.util import ZERO, ADecimal, Percent
 
 
 class Period(StrEnum):
@@ -31,24 +32,17 @@ class GetReport(BaseModel):
     offset: int = Field(default=0, ge=0)
 
 
-ZERO = Decimal(0)
-
-
-class Profit(BaseModel):
-    amount: Decimal = Field(default=ZERO)
-    variance: Decimal | None = Field(default=None)
-    pct: Decimal | None = Field(default=None)
-    variance_pct: Decimal | None = Field(default=None)
-    ytd: Decimal = Field(default=ZERO)
-    ytd_pct: Decimal = Field(default=ZERO)
-
-
 class Row(BaseModel):
-    contribution: Decimal = Field(default=ZERO)
-    charge: Decimal = Field(default=ZERO)
-    value: Decimal = Field(default=ZERO)
-    investment: Decimal = Field(default=ZERO)
-    profit: Profit = Field(default_factory=Profit)
+    contribution: ADecimal = Field(default=ZERO)
+    fee: ADecimal = Field(default=ZERO)
+    value: ADecimal = Field(default=ZERO)
+    investment: ADecimal = Field(default=ZERO)
+    profit: ADecimal = Field(default=ZERO)
+    total_return: Percent = Field(default=ZERO)
+    change: ADecimal = Field(default=ZERO)
+    period_return: Percent = Field(default=ZERO)
+    profit_ytd: ADecimal = Field(default=ZERO)
+    return_ytd: Percent = Field(default=ZERO)
 
 
 class DataRow(Row):

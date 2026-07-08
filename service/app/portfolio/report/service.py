@@ -8,26 +8,26 @@ from app.portfolio.report.models import (
     Aggregation,
     DataRow,
     Period,
-    Profit,
     Report,
     Row,
 )
+from app.util import ZERO
 
 DF = pd.DataFrame
 
 
 AMOUNT = "amount"
+CHANGE = "change"
 DATE = "date"
 DAY = "day"
 INVESTMENT = "investment"
 MONTH = "month"
 PROFIT = "profit"
-PROFIT_PCT = "profit_pct"
-PROFIT_VAR = "profit_var"
 PROFIT_YTD = "profit_ytd"
-PROFIT_YTD_PCT = "profit_ytd_pct"
+RETURN = "return"
+RETURN_YTD = "return_ytd"
+TOTAL_RETURN = "total_return"
 TYPE = "type"
-VARIANCE = "var"
 YEAR = "year"
 
 
@@ -51,7 +51,9 @@ def _sum(df: DF, index: list[str]) -> DF:
 
 
 def _last(df: DF, group_by: list[str]) -> DF:
-    return df.groupby(group_by).last()[[AMOUNT]]
+    amounts = df.groupby(group_by).last()[[AMOUNT]]
+    amounts.rename(columns={AMOUNT: EntryType.VALUE}, inplace=True)
+    return amounts
 
 
 def _ytd(df: DF, column: str) -> tuple[pd.Series, pd.Series]:
@@ -67,18 +69,20 @@ def _mean(s: pd.Series, ndigits: int = 2) -> Decimal:
 def generate_report(portfolio: Portfolio, group_by: Period = Period.MONTH) -> Report:
     df = _to_df(portfolio)
 
-    sums = _sum(_of_type(df, EntryType.CONTRIBUTION, EntryType.CHARGE), group_by.idx())
+    sums = _sum(_of_type(df, EntryType.CONTRIBUTION, EntryType.FEE), group_by.idx())
     values = _last(_of_type(df, EntryType.VALUE), group_by.idx())
     grouped = sums.join(values, how="outer").fillna(0).reset_index()
 
     grouped[INVESTMENT] = grouped[EntryType.CONTRIBUTION].cumsum()
-    grouped[PROFIT] = grouped[AMOUNT] - grouped[INVESTMENT]
-    grouped[PROFIT_PCT] = (grouped[PROFIT] / grouped[INVESTMENT] * 100).round(3)
-    grouped[VARIANCE] = grouped[PROFIT].diff().fillna(grouped[PROFIT].iloc[0])
-    grouped[PROFIT_VAR] = grouped[PROFIT_PCT].diff().fillna(grouped[PROFIT_PCT].iloc[0])
+    grouped[PROFIT] = grouped[EntryType.VALUE] - grouped[INVESTMENT]
+    grouped[TOTAL_RETURN] = (grouped[PROFIT] / grouped[INVESTMENT] * 100).round(3)
+    grouped[CHANGE] = grouped[PROFIT].diff().fillna(grouped[PROFIT].iloc[0])
+
+    # TODO: calculate properly, not the correct "monthly" return
+    grouped[RETURN] = grouped[TOTAL_RETURN].diff().fillna(grouped[TOTAL_RETURN].iloc[0])
 
     grouped[PROFIT_YTD], profit_ytd = _ytd(grouped, PROFIT)
-    grouped[PROFIT_YTD_PCT], profit_ytd_pct = _ytd(grouped, PROFIT_PCT)
+    grouped[RETURN_YTD], profit_ytd_pct = _ytd(grouped, TOTAL_RETURN)
 
     return Report(
         data=[
@@ -86,35 +90,31 @@ def generate_report(portfolio: Portfolio, group_by: Period = Period.MONTH) -> Re
                 year=getattr(row, YEAR),
                 month=getattr(row, MONTH, None),
                 day=getattr(row, DAY, None),
-                contribution=getattr(row, EntryType.CONTRIBUTION, Decimal(0)),
-                charge=getattr(row, EntryType.CHARGE, Decimal(0)),
-                value=getattr(row, AMOUNT, Decimal(0)),
-                investment=getattr(row, INVESTMENT, Decimal(0)),
-                profit=Profit(
-                    amount=getattr(row, PROFIT, Decimal(0)),
-                    variance=getattr(row, VARIANCE, None),
-                    pct=getattr(row, PROFIT_PCT, None),
-                    variance_pct=getattr(row, PROFIT_VAR, None),
-                    ytd=getattr(row, PROFIT_YTD, Decimal(0)),
-                    ytd_pct=getattr(row, PROFIT_YTD_PCT, Decimal(0)),
-                ),
+                contribution=getattr(row, EntryType.CONTRIBUTION, ZERO),
+                fee=getattr(row, EntryType.FEE, ZERO),
+                value=getattr(row, EntryType.VALUE, ZERO),
+                investment=getattr(row, INVESTMENT, ZERO),
+                profit=getattr(row, PROFIT, ZERO),
+                total_return=getattr(row, TOTAL_RETURN, ZERO),
+                change=getattr(row, CHANGE, ZERO),
+                period_return=getattr(row, RETURN, ZERO),
+                profit_ytd=getattr(row, PROFIT_YTD, ZERO),
+                return_ytd=getattr(row, RETURN_YTD, ZERO),
             )
             for row in grouped.itertuples()
         ],
         aggregations=Aggregation(
             mean=Row(
                 contribution=_mean(grouped[EntryType.CONTRIBUTION]),
-                charge=_mean(grouped[EntryType.CHARGE]) if EntryType.CHARGE in grouped else Decimal("0.00"),
-                value=_mean(grouped[AMOUNT]),
+                fee=_mean(grouped[EntryType.FEE]) if EntryType.FEE in grouped else ZERO,
+                value=_mean(grouped[EntryType.VALUE]),
                 investment=_mean(grouped[INVESTMENT]),
-                profit=Profit(
-                    amount=_mean(grouped[PROFIT]),
-                    variance=_mean(grouped[VARIANCE]),
-                    pct=_mean(grouped[PROFIT_PCT], 3),
-                    variance_pct=_mean(grouped[PROFIT_VAR], 3),
-                    ytd=_mean(profit_ytd),
-                    ytd_pct=_mean(profit_ytd_pct, 3),
-                ),
+                profit=_mean(grouped[PROFIT]),
+                total_return=_mean(grouped[TOTAL_RETURN], 3),
+                change=_mean(grouped[CHANGE]),
+                period_return=_mean(grouped[RETURN], 3),
+                profit_ytd=_mean(profit_ytd),
+                return_ytd=_mean(profit_ytd_pct, 3),
             )
         ),
         currency=portfolio.currency,

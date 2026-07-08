@@ -30,9 +30,9 @@ class Portfolio(PortfolioBase, table=True):
         return self.add_entry(EntryType.CONTRIBUTION, date, amount, description)
 
     def charge(self, date: date, amount: Decimal, description: str | None = None) -> Entry:
-        return self.add_entry(EntryType.CHARGE, date, amount, description)
+        return self.add_entry(EntryType.FEE, date, amount, description)
 
-    def set_amount(self, date: date, amount: Decimal, description: str | None = None) -> Entry:
+    def set_value(self, date: date, amount: Decimal, description: str | None = None) -> Entry:
         return self.add_entry(EntryType.VALUE, date, amount, description)
 
     def add_entry(
@@ -70,7 +70,7 @@ class PortfolioPublic(PortfolioBase):
 
     @computed_field  # type: ignore[misc]
     @cached_property
-    def amount(self) -> Decimal:
+    def value(self) -> Decimal:
         entries = sorted(self.entries, key=lambda e: e.date, reverse=True)
         return next(e.amount for e in entries if e.type == EntryType.VALUE)
 
@@ -82,10 +82,10 @@ class PortfolioPublic(PortfolioBase):
     @computed_field  # type: ignore[misc]
     @property
     def profit(self) -> Decimal:
-        return self.amount - self.investment
+        return self.value - self.investment
 
     @computed_field
-    def profit_percent(self) -> Decimal:
+    def total_return(self) -> Decimal:
         result = Decimal(self.profit * 100 / self.investment)
         return round(result, 2)
 

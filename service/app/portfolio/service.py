@@ -13,7 +13,7 @@ def get_portfolio(session: Session, name: str) -> Portfolio | None:
 def create_portfolio(session: Session, dto: PortfolioCreate) -> Portfolio:
     portfolio = Portfolio.model_validate(dto)
     portfolio.contribute(dto.creation_date, dto.amount)
-    portfolio.set_amount(dto.creation_date, dto.amount)
+    portfolio.set_value(dto.creation_date, dto.amount)
 
     try:
         session.add(portfolio)
