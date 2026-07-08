@@ -24,7 +24,7 @@ INVESTMENT = "investment"
 MONTH = "month"
 PROFIT = "profit"
 PROFIT_YTD = "profit_ytd"
-RETURN = "return"
+PERIOD_RETURN = "period_return"
 RETURN_YTD = "return_ytd"
 TOTAL_RETURN = "total_return"
 TYPE = "type"
@@ -78,8 +78,8 @@ def generate_report(portfolio: Portfolio, group_by: Period = Period.MONTH) -> Re
     grouped[TOTAL_RETURN] = (grouped[PROFIT] / grouped[INVESTMENT] * 100).round(3)
     grouped[CHANGE] = grouped[PROFIT].diff().fillna(grouped[PROFIT].iloc[0])
 
-    # TODO: calculate properly, not the correct "monthly" return
-    grouped[RETURN] = grouped[TOTAL_RETURN].diff().fillna(grouped[TOTAL_RETURN].iloc[0])
+    prev_values = grouped[EntryType.VALUE].shift(1)
+    grouped[PERIOD_RETURN] = (grouped[CHANGE] * 100 / prev_values).fillna(grouped[TOTAL_RETURN].iloc[0]).round(3)
 
     grouped[PROFIT_YTD], profit_ytd = _ytd(grouped, PROFIT)
     grouped[RETURN_YTD], profit_ytd_pct = _ytd(grouped, TOTAL_RETURN)
@@ -97,7 +97,7 @@ def generate_report(portfolio: Portfolio, group_by: Period = Period.MONTH) -> Re
                 profit=getattr(row, PROFIT, ZERO),
                 total_return=getattr(row, TOTAL_RETURN, ZERO),
                 change=getattr(row, CHANGE, ZERO),
-                period_return=getattr(row, RETURN, ZERO),
+                period_return=getattr(row, PERIOD_RETURN, ZERO),
                 profit_ytd=getattr(row, PROFIT_YTD, ZERO),
                 return_ytd=getattr(row, RETURN_YTD, ZERO),
             )
@@ -112,10 +112,11 @@ def generate_report(portfolio: Portfolio, group_by: Period = Period.MONTH) -> Re
                 profit=_mean(grouped[PROFIT]),
                 total_return=_mean(grouped[TOTAL_RETURN], 3),
                 change=_mean(grouped[CHANGE]),
-                period_return=_mean(grouped[RETURN], 3),
+                period_return=_mean(grouped[PERIOD_RETURN], 3),
                 profit_ytd=_mean(profit_ytd),
                 return_ytd=_mean(profit_ytd_pct, 3),
             )
+            # TODO: periodic_return, growth_factor?, max_historic, drawdown
         ),
         currency=portfolio.currency,
     )
