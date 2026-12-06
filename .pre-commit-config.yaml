@@ -1,58 +1,49 @@
 repos:
   - repo: https://github.com/pre-commit/pre-commit-hooks
-    rev: v6.0.0
+    rev: v5.0.0
     hooks:
-      - id: check-yaml
-      - id: check-toml
       - id: end-of-file-fixer
       - id: trailing-whitespace
+      - id: check-yaml
+      - id: check-toml
       - id: check-merge-conflict
+      - id: check-added-large-files
+        args: ["--maxkb=500"]
 
   - repo: local
     hooks:
-      - id: ruff-check
-        name: Check Python
-        description: python check with ruff
-        entry: bash -c 'cd service && uv run ruff check --fix .'
+      - id: block-personal-data
+        name: block personal data (sync/, data/, .env, *.fydb, *.xlsx)
+        entry: Personal finance data must never be committed
+        language: fail
+        files: '(^sync/|^data/|(^|/)\.env$|\.fydb$|\.xlsx$)'
+      - id: ruff
+        name: ruff lint
+        entry: bash -c 'cd api && uv run ruff check --fix .'
         language: system
-        pass_filenames: true
-        files: ^service/.*\.py$
-
+        files: '^api/.*\.py$'
+        pass_filenames: false
       - id: ruff-format
-        name: Format Python
-        description: python check with ruff
-        entry: bash -c 'cd service && uv run ruff format .'
+        name: ruff format
+        entry: bash -c 'cd api && uv run ruff format .'
         language: system
-        pass_filenames: true
-        files: ^service/.*\.py$
-
+        files: '^api/.*\.py$'
+        pass_filenames: false
       - id: mypy
-        name: Type-check Python
-        description: Python typing check with mypy
-        entry: bash -c 'cd service && uv run mypy .'
+        name: mypy
+        entry: bash -c 'cd api && uv run mypy'
         language: system
-        pass_filenames: true
-        files: ^service/.*\.py$
-
-      - id: cargo-check
-        name: Check Rust
-        description: Check the package for errors
-        entry: bash -c 'cd cli && cargo check --'
-        language: system
-        files: \.rs$
+        files: '^api/.*\.py$'
         pass_filenames: false
-
-      - id: cargo-clippy
-        name: Clippy
-        description: Run the Clippy linter on the package
-        entry: bash -c 'cd cli && cargo clippy -- -D warnings'
+      - id: web-lint
+        name: web eslint + prettier
+        entry: bash -c 'cd web && npm run lint'
         language: system
-        files: \.rs$
+        files: '^web/'
         pass_filenames: false
-
-      - id: cargo-fmt
-        name: Format Rust
-        description: Format files with cargo fmt
-        entry: bash -c 'cd cli && cargo fmt --'
+      - id: web-check
+        name: svelte-check
+        entry: bash -c 'cd web && npm run check'
         language: system
-        files: \.rs$
+        files: '^web/'
+        pass_filenames: false

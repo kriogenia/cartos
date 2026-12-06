@@ -1,0 +1,19 @@
+services:
+  api:
+    build: ./api
+    # Run as the host user so files created in ./data belong to you (`just docker-up` sets these).
+    user: "${CARTOS_UID:-0}:${CARTOS_GID:-0}"
+    ports:
+      - "8000:8000" # optional: direct access, e.g. http://localhost:8000/docs
+    environment:
+      CARTOS_BACKUP_PATH: /data/sync/bluecoins.fydb
+      CARTOS_APP_DB_PATH: /data/app/cartos.db
+    volumes:
+      - ./sync:/data/sync:ro # Bluecoins backup is read-only
+      - ./data:/data/app
+  web:
+    build: ./web
+    ports:
+      - "8080:80" # the app: http://localhost:8080 (proxies /api to the api service)
+    depends_on:
+      - api

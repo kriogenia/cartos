@@ -1,10 +1,20 @@
 # Cartos
 
-Little application to keep track of your portfolios. I built it focused on my use case and it is intended to be lightweight, fast and portable app for simple tracking.
+Personal finance app built on a Bluecoins backup. Local-only for now.
 
-## Development
+- Plan and decisions: [`docs/plan/`](docs/plan/README.md), [`docs/decisions/`](docs/decisions/)
+- Contributor/agent guide: [`AGENTS.md`](AGENTS.md)
 
-To help in development the project features some utilies:
+## Quick start
+Requires `uv`, `node`, `just`, `docker` and [`prek`](https://github.com/j178/prek) (`uv tool install prek`).
 
-- `just` to share useful recipes.
-- `pre-commit`, [see](./.pre-commit-config.yaml). Install the hooks via `pre-commit install` if you pre-commit installed or use the one defined in the service with `cd service && uv run pre-commit install`.
+```sh
+just setup      # install deps and git hooks
+just api        # API on :8000 (docs at http://localhost:8000/docs)
+just web        # app on http://localhost:5173 (proxies /api to :8000; start `just api` too)
+just check      # lint, types, tests
+just hooks      # run all git hooks (prek) on every file
+just docker-up  # app on http://localhost:8080 (nginx proxies /api to the api service); runs the API as your user so data/ stays yours
+```
+
+Put your Bluecoins backup at `sync/bluecoins.fydb` (gitignored), or set `CARTOS_BACKUP_PATH`.

@@ -1,0 +1,16 @@
+# Local personal data (never commit)
+sync
+data
+.env
+
+# Python
+__pycache__/
+*.pyc
+.venv/
+.mypy_cache/
+.pytest_cache/
+.ruff_cache/
+
+# Node
+node_modules/
+web/dist/

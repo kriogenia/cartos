@@ -1,0 +1,4328 @@
+{
+  "components": {
+    "schemas": {
+      "AccountBalanceOut": {
+        "properties": {
+          "balance": {
+            "title": "Balance",
+            "type": "string"
+          },
+          "currency": {
+            "title": "Currency",
+            "type": "string"
+          },
+          "group": {
+            "title": "Group",
+            "type": "string"
+          },
+          "hidden": {
+            "title": "Hidden",
+            "type": "boolean"
+          },
+          "id": {
+            "title": "Id",
+            "type": "integer"
+          },
+          "kind": {
+            "title": "Kind",
+            "type": "string"
+          },
+          "name": {
+            "title": "Name",
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "name",
+          "kind",
+          "group",
+          "currency",
+          "hidden",
+          "balance"
+        ],
+        "title": "AccountBalanceOut",
+        "type": "object"
+      },
+      "AccountOptionOut": {
+        "properties": {
+          "balance": {
+            "title": "Balance",
+            "type": "string"
+          },
+          "history_months": {
+            "title": "History Months",
+            "type": "integer"
+          },
+          "history_return": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "History Return"
+          },
+          "id": {
+            "title": "Id",
+            "type": "integer"
+          },
+          "kind": {
+            "title": "Kind",
+            "type": "string"
+          },
+          "name": {
+            "title": "Name",
+            "type": "string"
+          },
+          "note": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Note"
+          },
+          "rate": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Rate"
+          },
+          "suggested_bonus": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Suggested Bonus"
+          },
+          "usable": {
+            "title": "Usable",
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "id",
+          "name",
+          "kind",
+          "balance",
+          "rate",
+          "usable",
+          "note",
+          "suggested_bonus",
+          "history_return",
+          "history_months"
+        ],
+        "title": "AccountOptionOut",
+        "type": "object"
+      },
+      "AccountPositionOut": {
+        "properties": {
+          "balance": {
+            "title": "Balance",
+            "type": "string"
+          },
+          "currency": {
+            "title": "Currency",
+            "type": "string"
+          },
+          "group": {
+            "title": "Group",
+            "type": "string"
+          },
+          "id": {
+            "title": "Id",
+            "type": "integer"
+          },
+          "kind": {
+            "title": "Kind",
+            "type": "string"
+          },
+          "name": {
+            "title": "Name",
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "name",
+          "kind",
+          "group",
+          "currency",
+          "balance"
+        ],
+        "title": "AccountPositionOut",
+        "type": "object"
+      },
+      "AllocationPlanIn": {
+        "properties": {
+          "name": {
+            "maxLength": 80,
+            "minLength": 1,
+            "title": "Name",
+            "type": "string"
+          },
+          "steps": {
+            "items": {
+              "$ref": "#/components/schemas/StepIn"
+            },
+            "maxItems": 30,
+            "title": "Steps",
+            "type": "array"
+          }
+        },
+        "required": [
+          "name",
+          "steps"
+        ],
+        "title": "AllocationPlanIn",
+        "type": "object"
+      },
+      "AmortizationOut": {
+        "properties": {
+          "months": {
+            "title": "Months",
+            "type": "integer"
+          },
+          "payoff_date": {
+            "anyOf": [
+              {
+                "format": "date",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Payoff Date"
+          },
+          "repaid": {
+            "title": "Repaid",
+            "type": "boolean"
+          },
+          "rows": {
+            "items": {
+              "$ref": "#/components/schemas/PaymentRowOut"
+            },
+            "title": "Rows",
+            "type": "array"
+          },
+          "total_interest": {
+            "title": "Total Interest",
+            "type": "string"
+          },
+          "total_paid": {
+            "title": "Total Paid",
+            "type": "string"
+          }
+        },
+        "required": [
+          "months",
+          "payoff_date",
+          "total_interest",
+          "total_paid",
+          "repaid",
+          "rows"
+        ],
+        "title": "AmortizationOut",
+        "type": "object"
+      },
+      "BandOut": {
+        "properties": {
+          "months": {
+            "title": "Months",
+            "type": "integer"
+          },
+          "p10": {
+            "title": "P10",
+            "type": "string"
+          },
+          "p50": {
+            "title": "P50",
+            "type": "string"
+          },
+          "p90": {
+            "title": "P90",
+            "type": "string"
+          }
+        },
+        "required": [
+          "months",
+          "p10",
+          "p50",
+          "p90"
+        ],
+        "title": "BandOut",
+        "type": "object"
+      },
+      "BreakEvenOut": {
+        "properties": {
+          "first_unprofitable": {
+            "anyOf": [
+              {
+                "format": "date",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "First Unprofitable"
+          },
+          "monthly_cost": {
+            "title": "Monthly Cost",
+            "type": "string"
+          },
+          "saving_now": {
+            "title": "Saving Now",
+            "type": "string"
+          },
+          "total_net_until": {
+            "title": "Total Net Until",
+            "type": "string"
+          },
+          "yearly": {
+            "items": {
+              "$ref": "#/components/schemas/YearlySavingOut"
+            },
+            "title": "Yearly",
+            "type": "array"
+          }
+        },
+        "required": [
+          "saving_now",
+          "monthly_cost",
+          "first_unprofitable",
+          "total_net_until",
+          "yearly"
+        ],
+        "title": "BreakEvenOut",
+        "type": "object"
+      },
+      "CashTermsIn": {
+        "description": "Interest on a cash account: today's rate, maybe another from a date, maybe a cap.",
+        "properties": {
+          "cap": {
+            "anyOf": [
+              {
+                "exclusiveMinimum": 0.0,
+                "maximum": 100000000.0,
+                "type": "number"
+              },
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Cap"
+          },
+          "next_rate": {
+            "anyOf": [
+              {
+                "maximum": 0.3,
+                "minimum": 0.0,
+                "type": "number"
+              },
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Next Rate"
+          },
+          "next_rate_date": {
+            "anyOf": [
+              {
+                "format": "date",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Next Rate Date"
+          },
+          "rate": {
+            "anyOf": [
+              {
+                "maximum": 0.3,
+                "minimum": 0.0,
+                "type": "number"
+              },
+              {
+                "type": "string"
+              }
+            ],
+            "title": "Rate"
+          },
+          "tax_rate": {
+            "anyOf": [
+              {
+                "maximum": 0.6,
+                "minimum": 0.0,
+                "type": "number"
+              },
+              {
+                "type": "string"
+              }
+            ],
+            "default": "0",
+            "title": "Tax Rate"
+          }
+        },
+        "required": [
+          "rate"
+        ],
+        "title": "CashTermsIn",
+        "type": "object"
+      },
+      "CashTermsOut": {
+        "properties": {
+          "account_id": {
+            "title": "Account Id",
+            "type": "integer"
+          },
+          "account_name": {
+            "title": "Account Name",
+            "type": "string"
+          },
+          "cap": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Cap"
+          },
+          "next_rate": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Next Rate"
+          },
+          "next_rate_date": {
+            "anyOf": [
+              {
+                "format": "date",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Next Rate Date"
+          },
+          "rate": {
+            "title": "Rate",
+            "type": "string"
+          },
+          "tax_rate": {
+            "title": "Tax Rate",
+            "type": "string"
+          }
+        },
+        "required": [
+          "account_id",
+          "account_name",
+          "rate",
+          "next_rate",
+          "next_rate_date",
+          "cap",
+          "tax_rate"
+        ],
+        "title": "CashTermsOut",
+        "type": "object"
+      },
+      "FundPerformanceOut": {
+        "properties": {
+          "period": {
+            "title": "Period",
+            "type": "string"
+          },
+          "rows": {
+            "items": {
+              "$ref": "#/components/schemas/PeriodRowOut"
+            },
+            "title": "Rows",
+            "type": "array"
+          },
+          "summary": {
+            "$ref": "#/components/schemas/FundSummaryOut"
+          }
+        },
+        "required": [
+          "summary",
+          "period",
+          "rows"
+        ],
+        "title": "FundPerformanceOut",
+        "type": "object"
+      },
+      "FundProjectionOut": {
+        "properties": {
+          "annual_return": {
+            "title": "Annual Return",
+            "type": "string"
+          },
+          "bands": {
+            "anyOf": [
+              {
+                "items": {
+                  "$ref": "#/components/schemas/BandOut"
+                },
+                "type": "array"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Bands"
+          },
+          "contribution_source": {
+            "title": "Contribution Source",
+            "type": "string"
+          },
+          "history_months": {
+            "title": "History Months",
+            "type": "integer"
+          },
+          "id": {
+            "title": "Id",
+            "type": "integer"
+          },
+          "invested": {
+            "title": "Invested",
+            "type": "string"
+          },
+          "name": {
+            "title": "Name",
+            "type": "string"
+          },
+          "observed_annualised_return": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Observed Annualised Return"
+          },
+          "plan": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/PlanOut"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "return_is_default": {
+            "title": "Return Is Default",
+            "type": "boolean"
+          },
+          "scenarios": {
+            "items": {
+              "$ref": "#/components/schemas/ScenarioOut"
+            },
+            "title": "Scenarios",
+            "type": "array"
+          },
+          "target": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/TargetOut"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "value": {
+            "title": "Value",
+            "type": "string"
+          },
+          "yearly": {
+            "items": {
+              "$ref": "#/components/schemas/YearRowOut"
+            },
+            "title": "Yearly",
+            "type": "array"
+          }
+        },
+        "required": [
+          "id",
+          "name",
+          "value",
+          "invested",
+          "history_months",
+          "observed_annualised_return",
+          "annual_return",
+          "return_is_default",
+          "contribution_source",
+          "plan",
+          "scenarios",
+          "yearly",
+          "target",
+          "bands"
+        ],
+        "title": "FundProjectionOut",
+        "type": "object"
+      },
+      "FundSummaryOut": {
+        "properties": {
+          "annual_fee_rate": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Annual Fee Rate"
+          },
+          "annualised_twr": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Annualised Twr"
+          },
+          "avg_monthly_contribution": {
+            "title": "Avg Monthly Contribution",
+            "type": "string"
+          },
+          "contributions": {
+            "title": "Contributions",
+            "type": "string"
+          },
+          "currency": {
+            "title": "Currency",
+            "type": "string"
+          },
+          "fees": {
+            "title": "Fees",
+            "type": "string"
+          },
+          "first_month": {
+            "anyOf": [
+              {
+                "format": "date",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "First Month"
+          },
+          "id": {
+            "title": "Id",
+            "type": "integer"
+          },
+          "investor_gain": {
+            "title": "Investor Gain",
+            "type": "string"
+          },
+          "investor_return": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Investor Return"
+          },
+          "last_month": {
+            "anyOf": [
+              {
+                "format": "date",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Last Month"
+          },
+          "market_gain": {
+            "title": "Market Gain",
+            "type": "string"
+          },
+          "market_return": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Market Return"
+          },
+          "max_drawdown": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Max Drawdown"
+          },
+          "months": {
+            "title": "Months",
+            "type": "integer"
+          },
+          "name": {
+            "title": "Name",
+            "type": "string"
+          },
+          "saveback": {
+            "title": "Saveback",
+            "type": "string"
+          },
+          "twr": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Twr"
+          },
+          "value": {
+            "title": "Value",
+            "type": "string"
+          },
+          "volatility": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Volatility"
+          },
+          "xirr": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Xirr"
+          }
+        },
+        "required": [
+          "id",
+          "name",
+          "currency",
+          "months",
+          "first_month",
+          "last_month",
+          "value",
+          "contributions",
+          "saveback",
+          "fees",
+          "market_gain",
+          "investor_gain",
+          "market_return",
+          "investor_return",
+          "twr",
+          "xirr",
+          "annualised_twr",
+          "volatility",
+          "max_drawdown",
+          "avg_monthly_contribution",
+          "annual_fee_rate"
+        ],
+        "title": "FundSummaryOut",
+        "type": "object"
+      },
+      "HTTPValidationError": {
+        "properties": {
+          "detail": {
+            "items": {
+              "$ref": "#/components/schemas/ValidationError"
+            },
+            "title": "Detail",
+            "type": "array"
+          }
+        },
+        "title": "HTTPValidationError",
+        "type": "object"
+      },
+      "Health": {
+        "properties": {
+          "status": {
+            "title": "Status",
+            "type": "string"
+          }
+        },
+        "required": [
+          "status"
+        ],
+        "title": "Health",
+        "type": "object"
+      },
+      "ImportSummaryOut": {
+        "properties": {
+          "accounts": {
+            "items": {
+              "$ref": "#/components/schemas/AccountBalanceOut"
+            },
+            "title": "Accounts",
+            "type": "array"
+          },
+          "first_date": {
+            "anyOf": [
+              {
+                "format": "date-time",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "First Date"
+          },
+          "imported_at": {
+            "format": "date-time",
+            "title": "Imported At",
+            "type": "string"
+          },
+          "last_real_date": {
+            "anyOf": [
+              {
+                "format": "date-time",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Last Real Date"
+          },
+          "scheduled_count": {
+            "title": "Scheduled Count",
+            "type": "integer"
+          },
+          "skipped_deleted": {
+            "title": "Skipped Deleted",
+            "type": "integer"
+          },
+          "source_name": {
+            "title": "Source Name",
+            "type": "string"
+          },
+          "transaction_count": {
+            "title": "Transaction Count",
+            "type": "integer"
+          },
+          "unpaired_transfer_legs": {
+            "title": "Unpaired Transfer Legs",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "imported_at",
+          "source_name",
+          "accounts",
+          "transaction_count",
+          "scheduled_count",
+          "skipped_deleted",
+          "unpaired_transfer_legs",
+          "first_date",
+          "last_real_date"
+        ],
+        "title": "ImportSummaryOut",
+        "type": "object"
+      },
+      "KindTotalOut": {
+        "properties": {
+          "kind": {
+            "title": "Kind",
+            "type": "string"
+          },
+          "total": {
+            "title": "Total",
+            "type": "string"
+          }
+        },
+        "required": [
+          "kind",
+          "total"
+        ],
+        "title": "KindTotalOut",
+        "type": "object"
+      },
+      "LoanOut": {
+        "properties": {
+          "baseline": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/AmortizationOut"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "break_even": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/BreakEvenOut"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "first_payment": {
+            "anyOf": [
+              {
+                "format": "date",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "First Payment"
+          },
+          "history": {
+            "items": {
+              "$ref": "#/components/schemas/LoanPointOut"
+            },
+            "title": "History",
+            "type": "array"
+          },
+          "id": {
+            "title": "Id",
+            "type": "integer"
+          },
+          "interest_paid": {
+            "title": "Interest Paid",
+            "type": "string"
+          },
+          "kind": {
+            "title": "Kind",
+            "type": "string"
+          },
+          "name": {
+            "title": "Name",
+            "type": "string"
+          },
+          "original": {
+            "title": "Original",
+            "type": "string"
+          },
+          "outstanding": {
+            "title": "Outstanding",
+            "type": "string"
+          },
+          "payment": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Payment"
+          },
+          "payment_source": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Payment Source"
+          },
+          "prepay": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/PrepayOut"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "principal_paid": {
+            "title": "Principal Paid",
+            "type": "string"
+          },
+          "rate": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Rate"
+          },
+          "rate_source": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Rate Source"
+          },
+          "schedule": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/ScheduleOut"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "terms": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/LoanTermsOut"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "warnings": {
+            "items": {
+              "type": "string"
+            },
+            "title": "Warnings",
+            "type": "array"
+          },
+          "what_if": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/WhatIfOut"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          }
+        },
+        "required": [
+          "id",
+          "name",
+          "kind",
+          "outstanding",
+          "rate",
+          "rate_source",
+          "payment",
+          "payment_source",
+          "first_payment",
+          "baseline",
+          "what_if",
+          "prepay",
+          "break_even",
+          "schedule",
+          "terms",
+          "warnings",
+          "history",
+          "original",
+          "principal_paid",
+          "interest_paid"
+        ],
+        "title": "LoanOut",
+        "type": "object"
+      },
+      "LoanPayoffOut": {
+        "properties": {
+          "account_id": {
+            "title": "Account Id",
+            "type": "integer"
+          },
+          "name": {
+            "title": "Name",
+            "type": "string"
+          },
+          "payoff": {
+            "anyOf": [
+              {
+                "format": "date",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Payoff"
+          }
+        },
+        "required": [
+          "account_id",
+          "name",
+          "payoff"
+        ],
+        "title": "LoanPayoffOut",
+        "type": "object"
+      },
+      "LoanPointOut": {
+        "properties": {
+          "balance": {
+            "title": "Balance",
+            "type": "string"
+          },
+          "date": {
+            "format": "date",
+            "title": "Date",
+            "type": "string"
+          },
+          "interest_paid": {
+            "title": "Interest Paid",
+            "type": "string"
+          },
+          "principal_paid": {
+            "title": "Principal Paid",
+            "type": "string"
+          }
+        },
+        "required": [
+          "date",
+          "balance",
+          "principal_paid",
+          "interest_paid"
+        ],
+        "title": "LoanPointOut",
+        "type": "object"
+      },
+      "LoanTermsIn": {
+        "description": "What you know about a loan. Empty fields are inferred from Bluecoins.",
+        "properties": {
+          "annual_rate": {
+            "anyOf": [
+              {
+                "maximum": 0.3,
+                "minimum": 0.0,
+                "type": "number"
+              },
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Annual Rate"
+          },
+          "insurance_monthly": {
+            "anyOf": [
+              {
+                "maximum": 1000000.0,
+                "minimum": 0.0,
+                "type": "number"
+              },
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Insurance Monthly"
+          },
+          "maturity_date": {
+            "anyOf": [
+              {
+                "format": "date",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Maturity Date"
+          },
+          "monthly_payment": {
+            "anyOf": [
+              {
+                "exclusiveMinimum": 0.0,
+                "maximum": 10000000.0,
+                "type": "number"
+              },
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Monthly Payment"
+          },
+          "unbonified_rate": {
+            "anyOf": [
+              {
+                "maximum": 0.3,
+                "minimum": 0.0,
+                "type": "number"
+              },
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Unbonified Rate"
+          }
+        },
+        "title": "LoanTermsIn",
+        "type": "object"
+      },
+      "LoanTermsOut": {
+        "properties": {
+          "annual_rate": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Annual Rate"
+          },
+          "insurance_monthly": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Insurance Monthly"
+          },
+          "maturity_date": {
+            "anyOf": [
+              {
+                "format": "date",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Maturity Date"
+          },
+          "monthly_payment": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Monthly Payment"
+          },
+          "unbonified_rate": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Unbonified Rate"
+          }
+        },
+        "required": [
+          "annual_rate",
+          "monthly_payment",
+          "unbonified_rate",
+          "insurance_monthly",
+          "maturity_date"
+        ],
+        "title": "LoanTermsOut",
+        "type": "object"
+      },
+      "LoansOut": {
+        "properties": {
+          "default_invest_return": {
+            "title": "Default Invest Return",
+            "type": "string"
+          },
+          "loans": {
+            "items": {
+              "$ref": "#/components/schemas/LoanOut"
+            },
+            "title": "Loans",
+            "type": "array"
+          }
+        },
+        "required": [
+          "loans",
+          "default_invest_return"
+        ],
+        "title": "LoansOut",
+        "type": "object"
+      },
+      "MonthOut": {
+        "properties": {
+          "allocations": {
+            "items": {
+              "type": "string"
+            },
+            "title": "Allocations",
+            "type": "array"
+          },
+          "balances": {
+            "additionalProperties": {
+              "type": "string"
+            },
+            "title": "Balances",
+            "type": "object"
+          },
+          "date": {
+            "format": "date",
+            "title": "Date",
+            "type": "string"
+          },
+          "inflows": {
+            "title": "Inflows",
+            "type": "string"
+          },
+          "interest_earned": {
+            "title": "Interest Earned",
+            "type": "string"
+          },
+          "loan_interest": {
+            "title": "Loan Interest",
+            "type": "string"
+          },
+          "loan_interests": {
+            "additionalProperties": {
+              "type": "string"
+            },
+            "title": "Loan Interests",
+            "type": "object"
+          },
+          "regular_payments": {
+            "title": "Regular Payments",
+            "type": "string"
+          },
+          "shortfall": {
+            "title": "Shortfall",
+            "type": "string"
+          },
+          "unallocated": {
+            "title": "Unallocated",
+            "type": "string"
+          },
+          "wealth": {
+            "title": "Wealth",
+            "type": "string"
+          }
+        },
+        "required": [
+          "date",
+          "wealth",
+          "balances",
+          "allocations",
+          "unallocated",
+          "interest_earned",
+          "loan_interest",
+          "regular_payments",
+          "shortfall",
+          "loan_interests",
+          "inflows"
+        ],
+        "title": "MonthOut",
+        "type": "object"
+      },
+      "NetWorthPointOut": {
+        "properties": {
+          "assets": {
+            "title": "Assets",
+            "type": "string"
+          },
+          "date": {
+            "format": "date",
+            "title": "Date",
+            "type": "string"
+          },
+          "liabilities": {
+            "title": "Liabilities",
+            "type": "string"
+          },
+          "net_worth": {
+            "title": "Net Worth",
+            "type": "string"
+          }
+        },
+        "required": [
+          "date",
+          "assets",
+          "liabilities",
+          "net_worth"
+        ],
+        "title": "NetWorthPointOut",
+        "type": "object"
+      },
+      "OverviewOut": {
+        "properties": {
+          "accounts": {
+            "items": {
+              "$ref": "#/components/schemas/AccountPositionOut"
+            },
+            "title": "Accounts",
+            "type": "array"
+          },
+          "adjusted_net_worth": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Adjusted Net Worth"
+          },
+          "as_of": {
+            "anyOf": [
+              {
+                "format": "date-time",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "As Of"
+          },
+          "assets_total": {
+            "title": "Assets Total",
+            "type": "string"
+          },
+          "by_kind": {
+            "items": {
+              "$ref": "#/components/schemas/KindTotalOut"
+            },
+            "title": "By Kind",
+            "type": "array"
+          },
+          "liabilities_total": {
+            "title": "Liabilities Total",
+            "type": "string"
+          },
+          "net_worth": {
+            "title": "Net Worth",
+            "type": "string"
+          },
+          "shared_balance": {
+            "title": "Shared Balance",
+            "type": "string"
+          },
+          "treasury_unaccrued_discount": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Treasury Unaccrued Discount"
+          }
+        },
+        "required": [
+          "as_of",
+          "net_worth",
+          "assets_total",
+          "liabilities_total",
+          "shared_balance",
+          "treasury_unaccrued_discount",
+          "adjusted_net_worth",
+          "accounts",
+          "by_kind"
+        ],
+        "title": "OverviewOut",
+        "type": "object"
+      },
+      "PaymentRowOut": {
+        "properties": {
+          "balance": {
+            "title": "Balance",
+            "type": "string"
+          },
+          "date": {
+            "format": "date",
+            "title": "Date",
+            "type": "string"
+          },
+          "extra": {
+            "title": "Extra",
+            "type": "string"
+          },
+          "interest": {
+            "title": "Interest",
+            "type": "string"
+          },
+          "number": {
+            "title": "Number",
+            "type": "integer"
+          },
+          "principal": {
+            "title": "Principal",
+            "type": "string"
+          }
+        },
+        "required": [
+          "number",
+          "date",
+          "interest",
+          "principal",
+          "extra",
+          "balance"
+        ],
+        "title": "PaymentRowOut",
+        "type": "object"
+      },
+      "Period": {
+        "enum": [
+          "month",
+          "quarter",
+          "year"
+        ],
+        "title": "Period",
+        "type": "string"
+      },
+      "PeriodRowOut": {
+        "properties": {
+          "adjustments": {
+            "title": "Adjustments",
+            "type": "string"
+          },
+          "contributions": {
+            "title": "Contributions",
+            "type": "string"
+          },
+          "fees": {
+            "title": "Fees",
+            "type": "string"
+          },
+          "gain_change": {
+            "title": "Gain Change",
+            "type": "string"
+          },
+          "growth_index": {
+            "title": "Growth Index",
+            "type": "string"
+          },
+          "income": {
+            "title": "Income",
+            "type": "string"
+          },
+          "invested": {
+            "title": "Invested",
+            "type": "string"
+          },
+          "investor_gain": {
+            "title": "Investor Gain",
+            "type": "string"
+          },
+          "investor_return": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Investor Return"
+          },
+          "label": {
+            "title": "Label",
+            "type": "string"
+          },
+          "market_gain": {
+            "title": "Market Gain",
+            "type": "string"
+          },
+          "market_return": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Market Return"
+          },
+          "months": {
+            "title": "Months",
+            "type": "integer"
+          },
+          "partial": {
+            "title": "Partial",
+            "type": "boolean"
+          },
+          "period_return": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Period Return"
+          },
+          "period_start": {
+            "format": "date",
+            "title": "Period Start",
+            "type": "string"
+          },
+          "saveback": {
+            "title": "Saveback",
+            "type": "string"
+          },
+          "value": {
+            "title": "Value",
+            "type": "string"
+          },
+          "ytd_gain": {
+            "title": "Ytd Gain",
+            "type": "string"
+          },
+          "ytd_return": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Ytd Return"
+          }
+        },
+        "required": [
+          "period_start",
+          "label",
+          "months",
+          "partial",
+          "contributions",
+          "saveback",
+          "fees",
+          "adjustments",
+          "value",
+          "invested",
+          "income",
+          "market_gain",
+          "investor_gain",
+          "market_return",
+          "investor_return",
+          "gain_change",
+          "period_return",
+          "ytd_gain",
+          "ytd_return",
+          "growth_index"
+        ],
+        "title": "PeriodRowOut",
+        "type": "object"
+      },
+      "PlanDefOut": {
+        "properties": {
+          "id": {
+            "title": "Id",
+            "type": "integer"
+          },
+          "name": {
+            "title": "Name",
+            "type": "string"
+          },
+          "steps": {
+            "items": {
+              "$ref": "#/components/schemas/StepOut"
+            },
+            "title": "Steps",
+            "type": "array"
+          }
+        },
+        "required": [
+          "id",
+          "name",
+          "steps"
+        ],
+        "title": "PlanDefOut",
+        "type": "object"
+      },
+      "PlanIn": {
+        "description": "What the user intends for a fund. Omitted/null fields fall back to the defaults.",
+        "properties": {
+          "annual_return": {
+            "anyOf": [
+              {
+                "maximum": 0.5,
+                "minimum": -0.5,
+                "type": "number"
+              },
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Annual Return"
+          },
+          "monthly_contribution": {
+            "anyOf": [
+              {
+                "maximum": 1000000.0,
+                "minimum": 0.0,
+                "type": "number"
+              },
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Monthly Contribution"
+          },
+          "target_date": {
+            "anyOf": [
+              {
+                "format": "date",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Target Date"
+          },
+          "target_value": {
+            "anyOf": [
+              {
+                "exclusiveMinimum": 0.0,
+                "type": "number"
+              },
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Target Value"
+          }
+        },
+        "title": "PlanIn",
+        "type": "object"
+      },
+      "PlanOut": {
+        "properties": {
+          "annual_return": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Annual Return"
+          },
+          "monthly_contribution": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Monthly Contribution"
+          },
+          "target_date": {
+            "anyOf": [
+              {
+                "format": "date",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Target Date"
+          },
+          "target_value": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Target Value"
+          }
+        },
+        "required": [
+          "annual_return",
+          "monthly_contribution",
+          "target_value",
+          "target_date"
+        ],
+        "title": "PlanOut",
+        "type": "object"
+      },
+      "PlanResultOut": {
+        "properties": {
+          "id": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Id"
+          },
+          "months": {
+            "items": {
+              "$ref": "#/components/schemas/MonthOut"
+            },
+            "title": "Months",
+            "type": "array"
+          },
+          "name": {
+            "title": "Name",
+            "type": "string"
+          },
+          "steps": {
+            "items": {
+              "$ref": "#/components/schemas/StepOut"
+            },
+            "title": "Steps",
+            "type": "array"
+          },
+          "summary": {
+            "$ref": "#/components/schemas/PlanSummaryOut"
+          },
+          "warnings": {
+            "items": {
+              "type": "string"
+            },
+            "title": "Warnings",
+            "type": "array"
+          }
+        },
+        "required": [
+          "id",
+          "name",
+          "steps",
+          "summary",
+          "months",
+          "warnings"
+        ],
+        "title": "PlanResultOut",
+        "type": "object"
+      },
+      "PlanSummaryOut": {
+        "properties": {
+          "after_tax_wealth": {
+            "title": "After Tax Wealth",
+            "type": "string"
+          },
+          "bonuses": {
+            "title": "Bonuses",
+            "type": "string"
+          },
+          "contributed": {
+            "items": {
+              "type": "string"
+            },
+            "title": "Contributed",
+            "type": "array"
+          },
+          "delta_vs_best": {
+            "title": "Delta Vs Best",
+            "type": "string"
+          },
+          "final_wealth": {
+            "title": "Final Wealth",
+            "type": "string"
+          },
+          "gain_vs_reference": {
+            "title": "Gain Vs Reference",
+            "type": "string"
+          },
+          "inflows": {
+            "title": "Inflows",
+            "type": "string"
+          },
+          "interest_earned": {
+            "title": "Interest Earned",
+            "type": "string"
+          },
+          "loan_interest": {
+            "title": "Loan Interest",
+            "type": "string"
+          },
+          "loan_payoffs": {
+            "items": {
+              "$ref": "#/components/schemas/LoanPayoffOut"
+            },
+            "title": "Loan Payoffs",
+            "type": "array"
+          },
+          "rank": {
+            "title": "Rank",
+            "type": "integer"
+          },
+          "targets": {
+            "items": {
+              "$ref": "#/components/schemas/PlanTargetOut"
+            },
+            "title": "Targets",
+            "type": "array"
+          },
+          "taxes_paid": {
+            "title": "Taxes Paid",
+            "type": "string"
+          }
+        },
+        "required": [
+          "final_wealth",
+          "after_tax_wealth",
+          "bonuses",
+          "taxes_paid",
+          "inflows",
+          "rank",
+          "delta_vs_best",
+          "gain_vs_reference",
+          "interest_earned",
+          "loan_interest",
+          "loan_payoffs",
+          "targets",
+          "contributed"
+        ],
+        "title": "PlanSummaryOut",
+        "type": "object"
+      },
+      "PlanTargetOut": {
+        "properties": {
+          "account_name": {
+            "title": "Account Name",
+            "type": "string"
+          },
+          "reached": {
+            "anyOf": [
+              {
+                "format": "date",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Reached"
+          },
+          "step_index": {
+            "title": "Step Index",
+            "type": "integer"
+          },
+          "target": {
+            "title": "Target",
+            "type": "string"
+          }
+        },
+        "required": [
+          "step_index",
+          "account_name",
+          "target",
+          "reached"
+        ],
+        "title": "PlanTargetOut",
+        "type": "object"
+      },
+      "PlanningOut": {
+        "properties": {
+          "as_of": {
+            "anyOf": [
+              {
+                "format": "date",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "As Of"
+          },
+          "cash_terms": {
+            "items": {
+              "$ref": "#/components/schemas/CashTermsOut"
+            },
+            "title": "Cash Terms",
+            "type": "array"
+          },
+          "gains_tax_rate": {
+            "title": "Gains Tax Rate",
+            "type": "string"
+          },
+          "horizon_years": {
+            "title": "Horizon Years",
+            "type": "integer"
+          },
+          "options": {
+            "items": {
+              "$ref": "#/components/schemas/AccountOptionOut"
+            },
+            "title": "Options",
+            "type": "array"
+          },
+          "plans": {
+            "items": {
+              "$ref": "#/components/schemas/PlanResultOut"
+            },
+            "title": "Plans",
+            "type": "array"
+          },
+          "reference": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/PlanResultOut"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "regular_payments": {
+            "items": {
+              "$ref": "#/components/schemas/RegularPaymentOut"
+            },
+            "title": "Regular Payments",
+            "type": "array"
+          },
+          "settings": {
+            "$ref": "#/components/schemas/PlanningSettingsOut"
+          },
+          "start": {
+            "anyOf": [
+              {
+                "format": "date",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Start"
+          },
+          "suggestion": {
+            "$ref": "#/components/schemas/SuggestionOut"
+          },
+          "warnings": {
+            "items": {
+              "type": "string"
+            },
+            "title": "Warnings",
+            "type": "array"
+          },
+          "yields": {
+            "items": {
+              "$ref": "#/components/schemas/YieldRowOut"
+            },
+            "title": "Yields",
+            "type": "array"
+          }
+        },
+        "required": [
+          "as_of",
+          "start",
+          "horizon_years",
+          "settings",
+          "suggestion",
+          "options",
+          "cash_terms",
+          "regular_payments",
+          "yields",
+          "plans",
+          "reference",
+          "gains_tax_rate",
+          "warnings"
+        ],
+        "title": "PlanningOut",
+        "type": "object"
+      },
+      "PlanningSettingsIn": {
+        "description": "Only the fields you send change; send ``active_plan_id: null`` to follow no plan.",
+        "properties": {
+          "active_plan_id": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Active Plan Id"
+          },
+          "monthly_surplus": {
+            "anyOf": [
+              {
+                "maximum": 1000000.0,
+                "minimum": 0.0,
+                "type": "number"
+              },
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Monthly Surplus"
+          }
+        },
+        "title": "PlanningSettingsIn",
+        "type": "object"
+      },
+      "PlanningSettingsOut": {
+        "properties": {
+          "active_plan_id": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Active Plan Id"
+          },
+          "monthly_surplus": {
+            "title": "Monthly Surplus",
+            "type": "string"
+          }
+        },
+        "required": [
+          "monthly_surplus",
+          "active_plan_id"
+        ],
+        "title": "PlanningSettingsOut",
+        "type": "object"
+      },
+      "PointOut": {
+        "properties": {
+          "after_tax_value": {
+            "title": "After Tax Value",
+            "type": "string"
+          },
+          "contribution": {
+            "title": "Contribution",
+            "type": "string"
+          },
+          "date": {
+            "format": "date",
+            "title": "Date",
+            "type": "string"
+          },
+          "invested": {
+            "title": "Invested",
+            "type": "string"
+          },
+          "months": {
+            "title": "Months",
+            "type": "integer"
+          },
+          "real_after_tax_value": {
+            "title": "Real After Tax Value",
+            "type": "string"
+          },
+          "real_value": {
+            "title": "Real Value",
+            "type": "string"
+          },
+          "value": {
+            "title": "Value",
+            "type": "string"
+          }
+        },
+        "required": [
+          "date",
+          "months",
+          "contribution",
+          "invested",
+          "value",
+          "real_value",
+          "after_tax_value",
+          "real_after_tax_value"
+        ],
+        "title": "PointOut",
+        "type": "object"
+      },
+      "PositionOut": {
+        "properties": {
+          "accrued_profit": {
+            "title": "Accrued Profit",
+            "type": "string"
+          },
+          "accrued_value": {
+            "title": "Accrued Value",
+            "type": "string"
+          },
+          "annual_yield": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Annual Yield"
+          },
+          "bought": {
+            "anyOf": [
+              {
+                "format": "date",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Bought"
+          },
+          "cost": {
+            "title": "Cost",
+            "type": "string"
+          },
+          "coupons": {
+            "title": "Coupons",
+            "type": "string"
+          },
+          "discount": {
+            "title": "Discount",
+            "type": "string"
+          },
+          "fraction_elapsed": {
+            "title": "Fraction Elapsed",
+            "type": "string"
+          },
+          "id": {
+            "title": "Id",
+            "type": "string"
+          },
+          "matured": {
+            "title": "Matured",
+            "type": "boolean"
+          },
+          "matures": {
+            "anyOf": [
+              {
+                "format": "date",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Matures"
+          },
+          "matures_is_estimate": {
+            "title": "Matures Is Estimate",
+            "type": "boolean"
+          },
+          "nominal": {
+            "title": "Nominal",
+            "type": "string"
+          },
+          "premium": {
+            "title": "Premium",
+            "type": "string"
+          },
+          "reinvested_into": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Reinvested Into"
+          },
+          "taxes": {
+            "title": "Taxes",
+            "type": "string"
+          },
+          "term_months": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Term Months"
+          },
+          "type": {
+            "title": "Type",
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "type",
+          "nominal",
+          "term_months",
+          "bought",
+          "matures",
+          "matures_is_estimate",
+          "matured",
+          "reinvested_into",
+          "discount",
+          "coupons",
+          "taxes",
+          "premium",
+          "cost",
+          "fraction_elapsed",
+          "accrued_value",
+          "accrued_profit",
+          "annual_yield"
+        ],
+        "title": "PositionOut",
+        "type": "object"
+      },
+      "PrepayOut": {
+        "properties": {
+          "advantage_of_investing": {
+            "title": "Advantage Of Investing",
+            "type": "string"
+          },
+          "budget": {
+            "title": "Budget",
+            "type": "string"
+          },
+          "invest_pot": {
+            "title": "Invest Pot",
+            "type": "string"
+          },
+          "months": {
+            "title": "Months",
+            "type": "integer"
+          },
+          "prepay_pot": {
+            "title": "Prepay Pot",
+            "type": "string"
+          }
+        },
+        "required": [
+          "months",
+          "budget",
+          "prepay_pot",
+          "invest_pot",
+          "advantage_of_investing"
+        ],
+        "title": "PrepayOut",
+        "type": "object"
+      },
+      "ProjectionSettingsIn": {
+        "properties": {
+          "default_annual_return": {
+            "anyOf": [
+              {
+                "maximum": 0.5,
+                "minimum": -0.5,
+                "type": "number"
+              },
+              {
+                "type": "string"
+              }
+            ],
+            "title": "Default Annual Return"
+          },
+          "inflation": {
+            "anyOf": [
+              {
+                "maximum": 0.5,
+                "minimum": -0.1,
+                "type": "number"
+              },
+              {
+                "type": "string"
+              }
+            ],
+            "title": "Inflation"
+          },
+          "scenario_spread": {
+            "anyOf": [
+              {
+                "maximum": 0.5,
+                "minimum": 0.0,
+                "type": "number"
+              },
+              {
+                "type": "string"
+              }
+            ],
+            "title": "Scenario Spread"
+          },
+          "tax_rate": {
+            "anyOf": [
+              {
+                "maximum": 0.6,
+                "minimum": 0.0,
+                "type": "number"
+              },
+              {
+                "type": "string"
+              }
+            ],
+            "title": "Tax Rate"
+          }
+        },
+        "required": [
+          "default_annual_return",
+          "scenario_spread",
+          "inflation",
+          "tax_rate"
+        ],
+        "title": "ProjectionSettingsIn",
+        "type": "object"
+      },
+      "ProjectionSettingsOut": {
+        "properties": {
+          "default_annual_return": {
+            "title": "Default Annual Return",
+            "type": "string"
+          },
+          "inflation": {
+            "title": "Inflation",
+            "type": "string"
+          },
+          "scenario_spread": {
+            "title": "Scenario Spread",
+            "type": "string"
+          },
+          "tax_rate": {
+            "title": "Tax Rate",
+            "type": "string"
+          }
+        },
+        "required": [
+          "default_annual_return",
+          "scenario_spread",
+          "inflation",
+          "tax_rate"
+        ],
+        "title": "ProjectionSettingsOut",
+        "type": "object"
+      },
+      "ProjectionsOut": {
+        "properties": {
+          "as_of": {
+            "anyOf": [
+              {
+                "format": "date",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "As Of"
+          },
+          "funds": {
+            "items": {
+              "$ref": "#/components/schemas/FundProjectionOut"
+            },
+            "title": "Funds",
+            "type": "array"
+          },
+          "horizon_years": {
+            "title": "Horizon Years",
+            "type": "integer"
+          },
+          "settings": {
+            "$ref": "#/components/schemas/ProjectionSettingsOut"
+          },
+          "total": {
+            "items": {
+              "$ref": "#/components/schemas/ScenarioOut"
+            },
+            "title": "Total",
+            "type": "array"
+          }
+        },
+        "required": [
+          "as_of",
+          "horizon_years",
+          "settings",
+          "funds",
+          "total"
+        ],
+        "title": "ProjectionsOut",
+        "type": "object"
+      },
+      "RegularPaymentOut": {
+        "properties": {
+          "name": {
+            "title": "Name",
+            "type": "string"
+          },
+          "payment": {
+            "title": "Payment",
+            "type": "string"
+          }
+        },
+        "required": [
+          "name",
+          "payment"
+        ],
+        "title": "RegularPaymentOut",
+        "type": "object"
+      },
+      "ScenarioOut": {
+        "properties": {
+          "annual_return": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Annual Return"
+          },
+          "name": {
+            "title": "Name",
+            "type": "string"
+          },
+          "points": {
+            "items": {
+              "$ref": "#/components/schemas/PointOut"
+            },
+            "title": "Points",
+            "type": "array"
+          }
+        },
+        "required": [
+          "name",
+          "annual_return",
+          "points"
+        ],
+        "title": "ScenarioOut",
+        "type": "object"
+      },
+      "ScheduleOut": {
+        "properties": {
+          "flat_split": {
+            "title": "Flat Split",
+            "type": "boolean"
+          },
+          "last_date": {
+            "format": "date",
+            "title": "Last Date",
+            "type": "string"
+          },
+          "payments": {
+            "title": "Payments",
+            "type": "integer"
+          },
+          "principal_total": {
+            "title": "Principal Total",
+            "type": "string"
+          },
+          "unpaid_at_end": {
+            "title": "Unpaid At End",
+            "type": "string"
+          }
+        },
+        "required": [
+          "payments",
+          "last_date",
+          "principal_total",
+          "unpaid_at_end",
+          "flat_split"
+        ],
+        "title": "ScheduleOut",
+        "type": "object"
+      },
+      "StepIn": {
+        "properties": {
+          "account_id": {
+            "title": "Account Id",
+            "type": "integer"
+          },
+          "amount": {
+            "anyOf": [
+              {
+                "maximum": 100000000.0,
+                "minimum": 0.0,
+                "type": "number"
+              },
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Amount"
+          },
+          "backup_id": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Backup Id"
+          },
+          "bonus": {
+            "anyOf": [
+              {
+                "maximum": 1000000.0,
+                "minimum": 0.0,
+                "type": "number"
+              },
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Bonus"
+          },
+          "kind": {
+            "enum": [
+              "fixed",
+              "min_balance",
+              "loan",
+              "rest",
+              "transfer",
+              "inflow"
+            ],
+            "title": "Kind",
+            "type": "string"
+          },
+          "source_id": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Source Id"
+          },
+          "start": {
+            "anyOf": [
+              {
+                "format": "date",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Start"
+          }
+        },
+        "required": [
+          "kind",
+          "account_id"
+        ],
+        "title": "StepIn",
+        "type": "object"
+      },
+      "StepOut": {
+        "properties": {
+          "account_id": {
+            "title": "Account Id",
+            "type": "integer"
+          },
+          "account_name": {
+            "title": "Account Name",
+            "type": "string"
+          },
+          "amount": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Amount"
+          },
+          "backup_id": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Backup Id"
+          },
+          "backup_name": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Backup Name"
+          },
+          "bonus": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Bonus"
+          },
+          "kind": {
+            "title": "Kind",
+            "type": "string"
+          },
+          "source_id": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Source Id"
+          },
+          "source_name": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Source Name"
+          },
+          "start": {
+            "anyOf": [
+              {
+                "format": "date",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Start"
+          }
+        },
+        "required": [
+          "kind",
+          "account_id",
+          "account_name",
+          "amount"
+        ],
+        "title": "StepOut",
+        "type": "object"
+      },
+      "SuggestionOut": {
+        "properties": {
+          "amount": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Amount"
+          },
+          "months_used": {
+            "title": "Months Used",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "amount",
+          "months_used"
+        ],
+        "title": "SuggestionOut",
+        "type": "object"
+      },
+      "TargetOut": {
+        "properties": {
+          "months_to_target": {
+            "additionalProperties": {
+              "anyOf": [
+                {
+                  "type": "integer"
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            },
+            "title": "Months To Target",
+            "type": "object"
+          },
+          "required_monthly": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Required Monthly"
+          },
+          "target_date": {
+            "anyOf": [
+              {
+                "format": "date",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Target Date"
+          },
+          "target_value": {
+            "title": "Target Value",
+            "type": "string"
+          }
+        },
+        "required": [
+          "target_value",
+          "target_date",
+          "months_to_target",
+          "required_monthly"
+        ],
+        "title": "TargetOut",
+        "type": "object"
+      },
+      "TreasuryOut": {
+        "properties": {
+          "as_of": {
+            "anyOf": [
+              {
+                "format": "date",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "As Of"
+          },
+          "by_year": {
+            "items": {
+              "$ref": "#/components/schemas/YearProfitOut"
+            },
+            "title": "By Year",
+            "type": "array"
+          },
+          "positions": {
+            "items": {
+              "$ref": "#/components/schemas/PositionOut"
+            },
+            "title": "Positions",
+            "type": "array"
+          },
+          "summary": {
+            "$ref": "#/components/schemas/TreasurySummaryOut"
+          },
+          "unresolved": {
+            "items": {
+              "type": "string"
+            },
+            "title": "Unresolved",
+            "type": "array"
+          },
+          "upcoming": {
+            "items": {
+              "$ref": "#/components/schemas/UpcomingOut"
+            },
+            "title": "Upcoming",
+            "type": "array"
+          }
+        },
+        "required": [
+          "as_of",
+          "summary",
+          "positions",
+          "upcoming",
+          "by_year",
+          "unresolved"
+        ],
+        "title": "TreasuryOut",
+        "type": "object"
+      },
+      "TreasurySummaryOut": {
+        "properties": {
+          "accrued_profit": {
+            "title": "Accrued Profit",
+            "type": "string"
+          },
+          "accrued_value": {
+            "title": "Accrued Value",
+            "type": "string"
+          },
+          "active": {
+            "title": "Active",
+            "type": "integer"
+          },
+          "annual_yield": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Annual Yield"
+          },
+          "average_nominal": {
+            "title": "Average Nominal",
+            "type": "string"
+          },
+          "first_purchase": {
+            "anyOf": [
+              {
+                "format": "date",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "First Purchase"
+          },
+          "matured": {
+            "title": "Matured",
+            "type": "integer"
+          },
+          "outstanding_nominal": {
+            "title": "Outstanding Nominal",
+            "type": "string"
+          },
+          "peak_nominal": {
+            "title": "Peak Nominal",
+            "type": "string"
+          },
+          "projected_profit": {
+            "title": "Projected Profit",
+            "type": "string"
+          },
+          "realized_profit": {
+            "title": "Realized Profit",
+            "type": "string"
+          },
+          "scheduled_profit": {
+            "title": "Scheduled Profit",
+            "type": "string"
+          },
+          "unaccrued_discount": {
+            "title": "Unaccrued Discount",
+            "type": "string"
+          }
+        },
+        "required": [
+          "first_purchase",
+          "active",
+          "matured",
+          "outstanding_nominal",
+          "accrued_value",
+          "unaccrued_discount",
+          "peak_nominal",
+          "average_nominal",
+          "realized_profit",
+          "scheduled_profit",
+          "projected_profit",
+          "accrued_profit",
+          "annual_yield"
+        ],
+        "title": "TreasurySummaryOut",
+        "type": "object"
+      },
+      "UpcomingOut": {
+        "properties": {
+          "amount": {
+            "title": "Amount",
+            "type": "string"
+          },
+          "date": {
+            "format": "date",
+            "title": "Date",
+            "type": "string"
+          },
+          "kind": {
+            "title": "Kind",
+            "type": "string"
+          },
+          "positions": {
+            "items": {
+              "type": "string"
+            },
+            "title": "Positions",
+            "type": "array"
+          }
+        },
+        "required": [
+          "date",
+          "kind",
+          "positions",
+          "amount"
+        ],
+        "title": "UpcomingOut",
+        "type": "object"
+      },
+      "ValidationError": {
+        "properties": {
+          "ctx": {
+            "title": "Context",
+            "type": "object"
+          },
+          "input": {
+            "title": "Input"
+          },
+          "loc": {
+            "items": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "integer"
+                }
+              ]
+            },
+            "title": "Location",
+            "type": "array"
+          },
+          "msg": {
+            "title": "Message",
+            "type": "string"
+          },
+          "type": {
+            "title": "Error Type",
+            "type": "string"
+          }
+        },
+        "required": [
+          "loc",
+          "msg",
+          "type"
+        ],
+        "title": "ValidationError",
+        "type": "object"
+      },
+      "WhatIfOut": {
+        "properties": {
+          "interest_saved": {
+            "title": "Interest Saved",
+            "type": "string"
+          },
+          "months_saved": {
+            "title": "Months Saved",
+            "type": "integer"
+          },
+          "payment_after": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Payment After"
+          },
+          "scenario": {
+            "$ref": "#/components/schemas/AmortizationOut"
+          }
+        },
+        "required": [
+          "scenario",
+          "months_saved",
+          "interest_saved",
+          "payment_after"
+        ],
+        "title": "WhatIfOut",
+        "type": "object"
+      },
+      "YearProfitOut": {
+        "properties": {
+          "realized": {
+            "title": "Realized",
+            "type": "string"
+          },
+          "scheduled": {
+            "title": "Scheduled",
+            "type": "string"
+          },
+          "year": {
+            "title": "Year",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "year",
+          "realized",
+          "scheduled"
+        ],
+        "title": "YearProfitOut",
+        "type": "object"
+      },
+      "YearRowOut": {
+        "properties": {
+          "contributions": {
+            "title": "Contributions",
+            "type": "string"
+          },
+          "end_invested": {
+            "title": "End Invested",
+            "type": "string"
+          },
+          "end_value": {
+            "title": "End Value",
+            "type": "string"
+          },
+          "gain": {
+            "title": "Gain",
+            "type": "string"
+          },
+          "start_value": {
+            "title": "Start Value",
+            "type": "string"
+          },
+          "year": {
+            "title": "Year",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "year",
+          "contributions",
+          "start_value",
+          "end_value",
+          "gain",
+          "end_invested"
+        ],
+        "title": "YearRowOut",
+        "type": "object"
+      },
+      "YearlySavingOut": {
+        "properties": {
+          "cost": {
+            "title": "Cost",
+            "type": "string"
+          },
+          "interest_saved": {
+            "title": "Interest Saved",
+            "type": "string"
+          },
+          "year": {
+            "title": "Year",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "year",
+          "interest_saved",
+          "cost"
+        ],
+        "title": "YearlySavingOut",
+        "type": "object"
+      },
+      "YieldRowOut": {
+        "properties": {
+          "account_id": {
+            "title": "Account Id",
+            "type": "integer"
+          },
+          "bonus": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Bonus"
+          },
+          "cap": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Cap"
+          },
+          "certain": {
+            "title": "Certain",
+            "type": "boolean"
+          },
+          "history_months": {
+            "title": "History Months",
+            "type": "integer"
+          },
+          "history_return": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "History Return"
+          },
+          "kind": {
+            "title": "Kind",
+            "type": "string"
+          },
+          "name": {
+            "title": "Name",
+            "type": "string"
+          },
+          "net_next_rate": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Net Next Rate"
+          },
+          "net_rate": {
+            "title": "Net Rate",
+            "type": "string"
+          },
+          "next_date": {
+            "anyOf": [
+              {
+                "format": "date",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Next Date"
+          },
+          "next_rate": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Next Rate"
+          },
+          "rate": {
+            "title": "Rate",
+            "type": "string"
+          }
+        },
+        "required": [
+          "account_id",
+          "name",
+          "kind",
+          "rate",
+          "next_rate",
+          "next_date",
+          "cap",
+          "certain",
+          "net_rate",
+          "net_next_rate",
+          "bonus",
+          "history_return",
+          "history_months"
+        ],
+        "title": "YieldRowOut",
+        "type": "object"
+      }
+    }
+  },
+  "info": {
+    "title": "Cartos API",
+    "version": "0.1.0"
+  },
+  "openapi": "3.1.0",
+  "paths": {
+    "/funds": {
+      "get": {
+        "description": "Market-valued funds with their totals and returns, largest first.",
+        "operationId": "list_funds_funds_get",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "items": {
+                    "$ref": "#/components/schemas/FundSummaryOut"
+                  },
+                  "title": "Response List Funds Funds Get",
+                  "type": "array"
+                }
+              }
+            },
+            "description": "Successful Response"
+          }
+        },
+        "summary": "List Funds",
+        "tags": [
+          "funds"
+        ]
+      }
+    },
+    "/funds/{fund_id}/performance": {
+      "get": {
+        "description": "Monthly, quarterly or yearly rows (oldest first) plus the fund's totals.",
+        "operationId": "performance_funds__fund_id__performance_get",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "fund_id",
+            "required": true,
+            "schema": {
+              "title": "Fund Id",
+              "type": "integer"
+            }
+          },
+          {
+            "description": "Row granularity",
+            "in": "query",
+            "name": "period",
+            "required": false,
+            "schema": {
+              "$ref": "#/components/schemas/Period",
+              "default": "month",
+              "description": "Row granularity"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/FundPerformanceOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Performance",
+        "tags": [
+          "funds"
+        ]
+      }
+    },
+    "/health": {
+      "get": {
+        "operationId": "health_health_get",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Health"
+                }
+              }
+            },
+            "description": "Successful Response"
+          }
+        },
+        "summary": "Health",
+        "tags": [
+          "health"
+        ]
+      }
+    },
+    "/imports": {
+      "post": {
+        "description": "(Re)load the Bluecoins backup from the configured source. The backup is never modified.",
+        "operationId": "run_import_imports_post",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ImportSummaryOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          }
+        },
+        "summary": "Run Import",
+        "tags": [
+          "imports"
+        ]
+      }
+    },
+    "/imports/latest": {
+      "get": {
+        "operationId": "latest_import_imports_latest_get",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ImportSummaryOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          }
+        },
+        "summary": "Latest Import",
+        "tags": [
+          "imports"
+        ]
+      }
+    },
+    "/loans": {
+      "get": {
+        "description": "Each loan's terms, real amortization, payoff, and the what-ifs you ask for.\n\nRate and payment are inferred from the interest and payments recorded in Bluecoins unless you\nentered terms. Bluecoins' own scheduled rows are only used for the first payment and to\nflag where they disagree with the real amortization.",
+        "operationId": "loans_loans_get",
+        "parameters": [
+          {
+            "in": "query",
+            "name": "extra_monthly",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "maximum": 1000000.0,
+                  "minimum": 0.0,
+                  "type": "number"
+                },
+                {
+                  "type": "string"
+                }
+              ],
+              "default": "0",
+              "title": "Extra Monthly"
+            }
+          },
+          {
+            "in": "query",
+            "name": "lump_sum",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "maximum": 100000000.0,
+                  "minimum": 0.0,
+                  "type": "number"
+                },
+                {
+                  "type": "string"
+                }
+              ],
+              "default": "0",
+              "title": "Lump Sum"
+            }
+          },
+          {
+            "description": "Month of the lump sum",
+            "in": "query",
+            "name": "lump_date",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "format": "date",
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "description": "Month of the lump sum",
+              "title": "Lump Date"
+            }
+          },
+          {
+            "description": "Lower the payment instead of shortening the term",
+            "in": "query",
+            "name": "lump_lowers_payment",
+            "required": false,
+            "schema": {
+              "default": false,
+              "description": "Lower the payment instead of shortening the term",
+              "title": "Lump Lowers Payment",
+              "type": "boolean"
+            }
+          },
+          {
+            "description": "Net annual return to compare with",
+            "in": "query",
+            "name": "invest_return",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "maximum": 0.5,
+                  "minimum": -0.5,
+                  "type": "number"
+                },
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "description": "Net annual return to compare with",
+              "title": "Invest Return"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/LoansOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Loans",
+        "tags": [
+          "loans"
+        ]
+      }
+    },
+    "/loans/{account_id}/terms": {
+      "delete": {
+        "description": "Forget the terms of a loan: they go back to being inferred from Bluecoins.",
+        "operationId": "delete_terms_loans__account_id__terms_delete",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "account_id",
+            "required": true,
+            "schema": {
+              "title": "Account Id",
+              "type": "integer"
+            }
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Delete Terms",
+        "tags": [
+          "loans"
+        ]
+      },
+      "put": {
+        "description": "Save what you know about a loan (rate, payment, maturity date, bonus terms).",
+        "operationId": "put_terms_loans__account_id__terms_put",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "account_id",
+            "required": true,
+            "schema": {
+              "title": "Account Id",
+              "type": "integer"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/LoanTermsIn"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/LoanTermsOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Put Terms",
+        "tags": [
+          "loans"
+        ]
+      }
+    },
+    "/overview": {
+      "get": {
+        "description": "Net worth, assets vs. liabilities and per-account balances (scheduled rows excluded).\n\nFor the current date it also reports net worth adjusted for the treasury discount that\nBluecoins counts but has not been earned yet.",
+        "operationId": "overview_overview_get",
+        "parameters": [
+          {
+            "description": "Balances up to the end of this day",
+            "in": "query",
+            "name": "as_of",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "format": "date",
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "description": "Balances up to the end of this day",
+              "title": "As Of"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/OverviewOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Overview",
+        "tags": [
+          "overview"
+        ]
+      }
+    },
+    "/overview/history": {
+      "get": {
+        "description": "Net worth at each month-end (the last point is the latest real transaction date).",
+        "operationId": "history_overview_history_get",
+        "parameters": [
+          {
+            "description": "Count the property and its mortgage",
+            "in": "query",
+            "name": "include_housing",
+            "required": false,
+            "schema": {
+              "default": true,
+              "description": "Count the property and its mortgage",
+              "title": "Include Housing",
+              "type": "boolean"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "items": {
+                    "$ref": "#/components/schemas/NetWorthPointOut"
+                  },
+                  "title": "Response History Overview History Get",
+                  "type": "array"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "History",
+        "tags": [
+          "overview"
+        ]
+      }
+    },
+    "/planning": {
+      "get": {
+        "description": "Your allocation plans simulated month by month and compared with each other.\n\nEvery month the surplus first pays the regular payments of all loans, then goes down each\nplan's steps in order. All plans start from today's balances and share the same accounts, so\ntheir final wealth is comparable. Everything is pre-tax; fund returns are assumptions.",
+        "operationId": "planning_planning_get",
+        "parameters": [
+          {
+            "in": "query",
+            "name": "horizon_years",
+            "required": false,
+            "schema": {
+              "default": 10,
+              "maximum": 40,
+              "minimum": 1,
+              "title": "Horizon Years",
+              "type": "integer"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PlanningOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Planning",
+        "tags": [
+          "planning"
+        ]
+      }
+    },
+    "/planning/cash-terms/{account_id}": {
+      "delete": {
+        "operationId": "delete_cash_terms_planning_cash_terms__account_id__delete",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "account_id",
+            "required": true,
+            "schema": {
+              "title": "Account Id",
+              "type": "integer"
+            }
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Delete Cash Terms",
+        "tags": [
+          "planning"
+        ]
+      },
+      "put": {
+        "description": "Interest on a bank or cash account (rate now, a later rate and its date, a cap).",
+        "operationId": "put_cash_terms_planning_cash_terms__account_id__put",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "account_id",
+            "required": true,
+            "schema": {
+              "title": "Account Id",
+              "type": "integer"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CashTermsIn"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CashTermsOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Put Cash Terms",
+        "tags": [
+          "planning"
+        ]
+      }
+    },
+    "/planning/plans": {
+      "post": {
+        "description": "Create an allocation plan: an ordered table of steps.",
+        "operationId": "create_plan_planning_plans_post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/AllocationPlanIn"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "201": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PlanDefOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Create Plan",
+        "tags": [
+          "planning"
+        ]
+      }
+    },
+    "/planning/plans/{plan_id}": {
+      "delete": {
+        "operationId": "delete_plan_planning_plans__plan_id__delete",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "plan_id",
+            "required": true,
+            "schema": {
+              "title": "Plan Id",
+              "type": "integer"
+            }
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Delete Plan",
+        "tags": [
+          "planning"
+        ]
+      },
+      "put": {
+        "description": "Replace a plan's name and steps.",
+        "operationId": "update_plan_planning_plans__plan_id__put",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "plan_id",
+            "required": true,
+            "schema": {
+              "title": "Plan Id",
+              "type": "integer"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/AllocationPlanIn"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PlanDefOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Update Plan",
+        "tags": [
+          "planning"
+        ]
+      }
+    },
+    "/planning/settings": {
+      "put": {
+        "description": "Set the monthly surplus (what is left each month before any loan payment) and/or the\nplan you follow.",
+        "operationId": "put_settings_planning_settings_put",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/PlanningSettingsIn"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PlanningSettingsOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Put Settings",
+        "tags": [
+          "planning"
+        ]
+      }
+    },
+    "/projections": {
+      "get": {
+        "description": "Per-fund scenarios, targets and (with 12+ months of history) a Monte Carlo range.\n\nThe return is a net annual return you set (default in settings); history is shown only as\na reference. Contributions come from the plan, or else from the Bluecoins schedule.",
+        "operationId": "projections_projections_get",
+        "parameters": [
+          {
+            "in": "query",
+            "name": "horizon_years",
+            "required": false,
+            "schema": {
+              "default": 10,
+              "maximum": 40,
+              "minimum": 1,
+              "title": "Horizon Years",
+              "type": "integer"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProjectionsOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Projections",
+        "tags": [
+          "projections"
+        ]
+      }
+    },
+    "/projections/plans/{account_id}": {
+      "delete": {
+        "description": "Forget the plan of a fund: it goes back to the defaults and the Bluecoins schedule.",
+        "operationId": "delete_plan_projections_plans__account_id__delete",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "account_id",
+            "required": true,
+            "schema": {
+              "title": "Account Id",
+              "type": "integer"
+            }
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Delete Plan",
+        "tags": [
+          "projections"
+        ]
+      },
+      "put": {
+        "description": "Save the plan of a fund (its return assumption, monthly contribution and target).",
+        "operationId": "put_plan_projections_plans__account_id__put",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "account_id",
+            "required": true,
+            "schema": {
+              "title": "Account Id",
+              "type": "integer"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/PlanIn"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PlanOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Put Plan",
+        "tags": [
+          "projections"
+        ]
+      }
+    },
+    "/projections/settings": {
+      "get": {
+        "operationId": "get_projection_settings_projections_settings_get",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProjectionSettingsOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          }
+        },
+        "summary": "Get Projection Settings",
+        "tags": [
+          "projections"
+        ]
+      },
+      "put": {
+        "operationId": "put_projection_settings_projections_settings_put",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ProjectionSettingsIn"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProjectionSettingsOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Put Projection Settings",
+        "tags": [
+          "projections"
+        ]
+      }
+    },
+    "/treasury": {
+      "get": {
+        "description": "Letras and Bonos: positions, accrued value, maturity ladder, profit and upcoming events.",
+        "operationId": "treasury_treasury_get",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/TreasuryOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          }
+        },
+        "summary": "Treasury",
+        "tags": [
+          "treasury"
+        ]
+      }
+    }
+  }
+}

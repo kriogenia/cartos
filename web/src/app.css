@@ -1,0 +1,820 @@
+:root {
+  font-family: system-ui, sans-serif;
+  color-scheme: light dark;
+  /* Catppuccin Latte (light) */
+  --ctp-base: #eff1f5;
+  --ctp-mantle: #e6e9ef;
+  --ctp-crust: #dce0e8;
+  --ctp-surface0: #ccd0da;
+  --ctp-surface1: #bcc0cc;
+  --ctp-text: #4c4f69;
+  --ctp-subtext: #6c6f85;
+  --ctp-blue: #1e66f5;
+  --ctp-red: #d20f39;
+  --ctp-peach: #fe640b;
+  --ctp-green: #40a02b;
+  --ctp-mauve: #8839ef;
+  background: var(--ctp-base);
+  color: var(--ctp-text);
+  --muted: var(--ctp-subtext);
+  --line: var(--ctp-surface0);
+  --row-alt: color-mix(in srgb, var(--ctp-mantle) 70%, transparent);
+  --row-hover: color-mix(in srgb, var(--ctp-blue) 9%, transparent);
+  --head-bg: var(--ctp-crust);
+  --asset: var(--ctp-blue);
+  --liability: var(--ctp-peach);
+  --danger: var(--ctp-red);
+}
+
+@media (prefers-color-scheme: dark) {
+  :root {
+    /* Catppuccin Mocha (dark) */
+    --ctp-base: #1e1e2e;
+    --ctp-mantle: #181825;
+    --ctp-crust: #11111b;
+    --ctp-surface0: #313244;
+    --ctp-surface1: #45475a;
+    --ctp-text: #cdd6f4;
+    --ctp-subtext: #a6adc8;
+    --ctp-blue: #89b4fa;
+    --ctp-red: #f38ba8;
+    --ctp-peach: #fab387;
+    --ctp-green: #a6e3a1;
+    --ctp-mauve: #cba6f7;
+    --row-alt: color-mix(in srgb, var(--ctp-mantle) 55%, transparent);
+    --row-hover: color-mix(in srgb, var(--ctp-blue) 12%, transparent);
+  }
+}
+
+body {
+  margin: 0;
+  background: var(--ctp-base);
+  color: var(--ctp-text);
+  line-height: 1.45;
+}
+
+a {
+  color: var(--ctp-blue);
+}
+
+input,
+select,
+button {
+  color: inherit;
+}
+
+button {
+  font: inherit;
+  padding: 0.3rem 0.75rem;
+  background: var(--ctp-mantle);
+  border: 1px solid var(--ctp-surface1);
+  border-radius: 0.375rem;
+  cursor: pointer;
+}
+
+button:hover:not(:disabled) {
+  background: var(--ctp-surface0);
+}
+
+button:disabled {
+  opacity: 0.5;
+  cursor: default;
+}
+
+button.link {
+  background: none;
+  border: none;
+}
+
+main,
+.app-header {
+  max-width: 64rem;
+  margin: 0 auto;
+  padding: 0 1rem;
+}
+
+.app-header h1 {
+  margin: 1rem 0 0;
+  font-size: 1.25rem;
+}
+
+.bar {
+  display: flex;
+  align-items: center;
+  gap: 1rem;
+  flex-wrap: wrap;
+}
+
+.bar h2 {
+  margin: 0;
+  margin-right: auto;
+}
+
+.cards {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(11rem, 1fr));
+  gap: 0.75rem;
+  margin: 1rem 0;
+}
+
+.card {
+  border: 1px solid var(--line);
+  border-radius: 0.5rem;
+  padding: 0.75rem 1rem;
+}
+
+.card h3 {
+  margin: 0;
+  font-size: 0.85rem;
+  font-weight: 500;
+  color: var(--muted);
+}
+
+.card .value {
+  margin: 0.25rem 0 0;
+  font-size: 1.4rem;
+  font-variant-numeric: tabular-nums;
+}
+
+.card.main .value {
+  font-size: 1.8rem;
+}
+
+.hint {
+  margin: 0;
+  font-size: 0.8rem;
+  color: var(--muted);
+}
+
+.columns {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(20rem, 1fr));
+  gap: 1.5rem;
+  align-items: start;
+}
+
+table {
+  width: 100%;
+  border-collapse: separate;
+  border-spacing: 0;
+  margin-bottom: 1.5rem;
+  background: var(--ctp-mantle);
+  border: 1px solid var(--line);
+  border-radius: 0.5rem;
+  overflow: hidden;
+  font-size: 0.92rem;
+}
+
+caption {
+  text-align: left;
+  font-weight: 600;
+  padding: 0 0 0.5rem;
+}
+
+th,
+td {
+  padding: 0.5rem 0.75rem;
+  border-bottom: 1px solid var(--line);
+  text-align: left;
+  font-weight: normal;
+  vertical-align: top;
+}
+
+thead th {
+  background: var(--head-bg);
+  color: var(--muted);
+  font-size: 0.75rem;
+  font-weight: 600;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  white-space: nowrap;
+}
+
+tbody th {
+  font-weight: 500;
+}
+
+tbody tr:nth-child(even) {
+  background: var(--row-alt);
+}
+
+tbody tr:hover {
+  background: var(--row-hover);
+}
+
+tbody tr:last-child > th,
+tbody tr:last-child > td {
+  border-bottom: none;
+}
+
+tfoot th,
+tfoot td {
+  font-weight: 600;
+  background: var(--head-bg);
+  border-top: 1px solid var(--ctp-surface1);
+  border-bottom: none;
+}
+
+.num {
+  text-align: right;
+  font-variant-numeric: tabular-nums;
+}
+
+figure {
+  margin: 0;
+}
+
+figcaption {
+  font-weight: 600;
+  padding-bottom: 0.5rem;
+}
+
+.bars {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  gap: 0.5rem;
+}
+
+.bars li {
+  display: grid;
+  grid-template-columns: 8rem 1fr 7.5rem;
+  align-items: center;
+  gap: 0.5rem;
+}
+
+.track {
+  height: 0.75rem;
+  background: var(--line);
+  border-radius: 0.25rem;
+  overflow: hidden;
+}
+
+.fill {
+  display: block;
+  height: 100%;
+  background: var(--asset);
+}
+
+.fill.negative {
+  background: var(--liability);
+}
+
+.error {
+  color: var(--danger);
+}
+
+.app-header {
+  display: flex;
+  align-items: baseline;
+  gap: 1.5rem;
+  flex-wrap: wrap;
+}
+
+nav {
+  display: flex;
+  gap: 1rem;
+}
+
+nav a {
+  text-decoration: none;
+  color: var(--muted);
+  padding: 0.25rem 0;
+  border-bottom: 2px solid transparent;
+}
+
+nav a[aria-current='page'] {
+  color: inherit;
+  border-bottom-color: var(--asset);
+}
+
+.sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+}
+
+.segmented {
+  display: flex;
+  gap: 0.75rem;
+  border: none;
+  margin: 0;
+  padding: 0;
+}
+
+.scroll {
+  overflow-x: auto;
+}
+
+table.wide {
+  min-width: 52rem;
+}
+
+.neg {
+  color: var(--danger);
+}
+
+/* Chart tokens: Catppuccin Latte / Mocha accents. The light order passes the six-checks
+   validator; Mocha's pastels sit above its lightness band (they pass the CVD and normal-vision
+   gates and contrast >= 3:1), so values are always also available in the table twin. */
+:root {
+  --surface-1: var(--ctp-mantle);
+  --text-primary: var(--ctp-text);
+  --text-secondary: var(--ctp-subtext);
+  --grid: var(--ctp-surface0);
+  --axis: var(--ctp-surface1);
+  --series-1: #1e66f5;
+  --series-2: #fe640b;
+  --series-3: #8839ef;
+  --series-4: #40a02b;
+  --series-5: #ea76cb;
+  --series-6: #df8e1d;
+  --context: var(--ctp-subtext);
+  --pos: #1e66f5;
+  --neg: #d20f39;
+  /* Ordered scenarios (pessimistic < base < optimistic): one blue ramp, validated as ordinal. */
+  --scn-low: #7b9af7;
+  --scn-base: #1e66f5;
+  --scn-high: #1136a8;
+}
+
+@media (prefers-color-scheme: dark) {
+  :root {
+    --series-1: #89b4fa;
+    --series-2: #fab387;
+    --series-3: #cba6f7;
+    --series-4: #a6e3a1;
+    --series-5: #f38ba8;
+    --series-6: #89dceb;
+    --pos: #89b4fa;
+    --neg: #f38ba8;
+    --scn-low: #4f6fc9;
+    --scn-base: #89b4fa;
+    --scn-high: #cfe0ff;
+  }
+}
+
+.chart-card {
+  margin: 0 0 1.5rem;
+  padding: 1rem;
+  border: 1px solid var(--line);
+  border-radius: 0.5rem;
+  background: var(--surface-1);
+  color: var(--text-primary);
+  transition: opacity 0.15s;
+}
+
+.chart-card.loading {
+  opacity: 0.55;
+}
+
+.chart-head {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  gap: 1rem;
+}
+
+.chart-title {
+  min-width: 0;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 0.25rem 0.75rem;
+}
+
+button.link {
+  white-space: nowrap;
+  background: none;
+  border: none;
+  padding: 0;
+  font: inherit;
+  font-size: 0.85rem;
+  color: var(--text-secondary);
+  text-decoration: underline;
+  cursor: pointer;
+}
+
+.legend {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.25rem 1rem;
+  list-style: none;
+  margin: 0.5rem 0 0;
+  padding: 0;
+  font-size: 0.85rem;
+  color: var(--text-secondary);
+}
+
+.legend .key {
+  display: inline-block;
+  width: 14px;
+  height: 2px;
+  margin-right: 0.4rem;
+  vertical-align: middle;
+  border-radius: 1px;
+}
+
+.legend .key.bar {
+  width: 10px;
+  height: 10px;
+  border-radius: 2px;
+}
+
+.plot {
+  position: relative;
+  width: 100%;
+  margin-top: 0.5rem;
+}
+
+.plot svg {
+  display: block;
+  touch-action: pan-y;
+}
+
+.plot svg:focus-visible {
+  outline: 2px solid var(--text-secondary);
+  outline-offset: 2px;
+  border-radius: 4px;
+}
+
+.plot .grid {
+  stroke: var(--grid);
+  stroke-width: 1;
+}
+
+.plot .axis {
+  stroke: var(--axis);
+  stroke-width: 1;
+}
+
+.plot .tick {
+  fill: var(--text-secondary);
+  font-size: 11px;
+}
+
+.plot .line {
+  fill: none;
+  stroke-width: 2;
+  stroke-linejoin: round;
+  stroke-linecap: round;
+}
+
+.plot .area {
+  opacity: 0.1;
+  stroke: none;
+}
+
+.plot .dot {
+  stroke: var(--surface-1);
+  stroke-width: 2;
+}
+
+.plot .crosshair {
+  stroke: var(--axis);
+  stroke-width: 1;
+}
+
+.plot .end-label {
+  fill: var(--text-primary);
+  font-size: 12px;
+  font-weight: 600;
+}
+
+.plot .value-label {
+  fill: var(--text-primary);
+  font-size: 11px;
+}
+
+.plot .bar {
+  transition: opacity 0.1s;
+}
+
+.plot .bar.dim {
+  opacity: 0.55;
+}
+
+.tooltip {
+  position: absolute;
+  pointer-events: none;
+  padding: 0.4rem 0.6rem;
+  border: 1px solid var(--line);
+  border-radius: 0.375rem;
+  background: var(--surface-1);
+  box-shadow: 0 2px 8px rgb(0 0 0 / 0.14);
+  font-size: 0.8rem;
+  white-space: nowrap;
+  transform: translateX(12px);
+  z-index: 1;
+}
+
+.tooltip.flip {
+  transform: translateX(calc(-100% - 12px));
+}
+
+.tt-head {
+  margin-bottom: 0.2rem;
+  color: var(--text-secondary);
+}
+
+.tt-row {
+  display: flex;
+  align-items: center;
+  gap: 0.4rem;
+}
+
+.tt-key {
+  width: 12px;
+  height: 2px;
+  border-radius: 1px;
+}
+
+.tt-name {
+  color: var(--text-secondary);
+}
+
+.charts {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(22rem, 1fr));
+  gap: 0 1.5rem;
+}
+
+/* Forms */
+.fields {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(11rem, 1fr));
+  gap: 0.75rem 1rem;
+  margin: 0.75rem 0;
+}
+
+.fields label {
+  display: flex;
+  flex-direction: column;
+  gap: 0.25rem;
+  font-size: 0.85rem;
+  color: var(--muted);
+}
+
+.fields input,
+.fields select {
+  font: inherit;
+  padding: 0.35rem 0.5rem;
+  color: inherit;
+  background: var(--ctp-base);
+  border: 1px solid var(--ctp-surface1);
+  border-radius: 0.375rem;
+}
+
+.actions {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  flex-wrap: wrap;
+}
+
+details.panel {
+  margin: 0 0 1.5rem;
+  padding: 0.75rem 1rem;
+  border: 1px solid var(--line);
+  border-radius: 0.5rem;
+}
+
+details.panel summary {
+  cursor: pointer;
+  font-weight: 600;
+}
+
+.panel-note,
+.notice {
+  margin: 0.5rem 0;
+  font-size: 0.85rem;
+  color: var(--muted);
+}
+
+.notice.warn {
+  color: inherit;
+  padding: 0.5rem 0.75rem;
+  border-left: 3px solid var(--series-2);
+  background: color-mix(in srgb, var(--series-2) 8%, transparent);
+}
+
+.ok {
+  font-size: 0.85rem;
+  color: var(--muted);
+}
+
+.card .value.small {
+  font-size: 1.1rem;
+}
+
+ul.plain {
+  list-style: none;
+  margin: 0.25rem 0 0;
+  padding: 0;
+  font-size: 0.9rem;
+}
+
+section.loan {
+  margin-top: 2rem;
+}
+
+section.loan > h3 {
+  margin: 0 0 0.5rem;
+  font-size: 1.15rem;
+}
+
+.card.wide {
+  grid-column: 1 / -1;
+  margin-bottom: 1rem;
+}
+
+.filters {
+  padding: 0.75rem 1rem;
+  border: 1px solid var(--line);
+  border-radius: 0.5rem;
+}
+
+/* Plan editor */
+.steps {
+  width: 100%;
+  border-collapse: collapse;
+  margin: 0.5rem 0;
+}
+
+.steps th,
+.steps td {
+  padding: 0.3rem 0.4rem;
+  border-bottom: 1px solid var(--line);
+  vertical-align: middle;
+}
+
+.steps select,
+.steps input {
+  width: 100%;
+  font: inherit;
+  padding: 0.3rem 0.4rem;
+  color: inherit;
+  background: var(--ctp-base);
+  border: 1px solid var(--ctp-surface1);
+  border-radius: 0.375rem;
+}
+
+.steps .rowbtns {
+  display: flex;
+  gap: 0.25rem;
+  white-space: nowrap;
+}
+
+.plan-name {
+  font: inherit;
+  font-weight: 600;
+  padding: 0.3rem 0.5rem;
+  min-width: 14rem;
+  color: inherit;
+  background: var(--ctp-base);
+  border: 1px solid var(--ctp-surface1);
+  border-radius: 0.375rem;
+}
+
+.badge {
+  display: inline-block;
+  margin-left: 0.5rem;
+  padding: 0 0.5rem;
+  font-size: 0.8rem;
+  font-weight: 400;
+  color: var(--muted);
+  border: 1px solid var(--line);
+  border-radius: 1rem;
+}
+
+.best {
+  font-weight: 600;
+}
+
+label.inline {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  margin: 0.25rem 0 0.5rem;
+  font-size: 0.85rem;
+  color: var(--muted);
+}
+
+form.cash-row {
+  margin: 0.75rem 0;
+  padding-top: 0.5rem;
+  border-top: 1px solid var(--line);
+}
+
+form.cash-row h4 {
+  margin: 0;
+  font-size: 0.95rem;
+}
+
+h3 {
+  margin: 1.5rem 0 0.5rem;
+}
+
+/* Loan progress: hue says principal (blue) or interest (peach); solid is paid, pale is left. */
+.progress {
+  margin: 0 0 1.5rem;
+  padding: 1rem;
+  border: 1px solid var(--line);
+  border-radius: 0.5rem;
+  background: var(--surface-1);
+}
+
+.progress .stack {
+  display: flex;
+  gap: 2px;
+  height: 2rem;
+  margin: 0.5rem 0;
+}
+
+.progress .seg {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 2px;
+  overflow: hidden;
+  font-size: 0.8rem;
+  white-space: nowrap;
+  border-radius: 4px;
+  color: var(--ctp-crust);
+}
+
+.seg.principal-paid,
+.swatch.principal-paid {
+  background: var(--series-1);
+}
+
+.seg.interest-paid,
+.swatch.interest-paid {
+  background: var(--series-2);
+}
+
+.seg.principal-left,
+.swatch.principal-left {
+  background: color-mix(in srgb, var(--series-1) 30%, var(--surface-1));
+  box-shadow: inset 0 0 0 1px var(--series-1);
+}
+
+.seg.interest-left,
+.swatch.interest-left {
+  background: color-mix(in srgb, var(--series-2) 30%, var(--surface-1));
+  box-shadow: inset 0 0 0 1px var(--series-2);
+}
+
+.seg.principal-left,
+.seg.interest-left {
+  color: var(--text-primary);
+}
+
+details.fold {
+  margin: 0 0 1.5rem;
+}
+
+details.fold > summary {
+  cursor: pointer;
+  font-weight: 600;
+  padding: 0.4rem 0;
+}
+
+details.fold table {
+  margin-top: 0.5rem;
+}
+
+section.next-month {
+  margin: 0 0 1.5rem;
+  padding: 1rem;
+  border: 1px solid var(--line);
+  border-radius: 0.5rem;
+  background: var(--surface-1);
+}
+
+section.next-month h3 {
+  margin: 0 0 0.25rem;
+}
+
+section.next-month table {
+  margin: 0.75rem 0;
+}
+
+section.next-month p {
+  margin: 0.25rem 0;
+}
+
+.badge.followed {
+  color: var(--ctp-text);
+  background: color-mix(in srgb, var(--ctp-green) 25%, transparent);
+  border-color: var(--ctp-green);
+}
+
+.badge.followed {
+  color: var(--ctp-text);
+  background: color-mix(in srgb, var(--ctp-green) 25%, transparent);
+  border-color: var(--ctp-green);
+}

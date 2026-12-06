@@ -1,9 +1,0 @@
-name: Read Portfolio
-description: Retrieve portfolio info
-url: http://localhost:8000/v1/portfolio/:portfolio
-headers:
-- name: content-type
-  value: application/json
-path_params:
-- name: portfolio
-  value: bootstrap
