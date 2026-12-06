@@ -6,7 +6,7 @@
 4. **Saveback:** implemented as in the sheet (counts in the market-gain basis, not the investor basis). Confirm that is what you want.
 5. **Monte Carlo threshold:** 12 months (implemented); the range still understates uncertainty with so little history.
 6. **Chart library** (decide in M5).
-7. **Drive auth** for M9 (personal OAuth client vs. service account).
+7. ~~**Drive auth** for M9 (personal OAuth client vs. service account).~~ **Answered:** service account with read-only access to the shared Bluecoins folder (ADR-0010).
 8. **Snapshot timing:** the sheet records each month's value around the 1st of the next month; the app uses the true month-end value. Keep entering the value on the last day of the month (recording guide item 8) to make both agree.
 9. **Vanguard November saveback:** Bluecoins has 12.50, the sheet 12.15. Which is right?
 10. **Mortgage bonus:** the insurances feature (`docs/plan/10-backlog.md`) needs, per insurance, whether the bank requires it and how many points of rate it earns, plus the rate without any bonus. Until then the Loans page uses one lump "required products" cost.

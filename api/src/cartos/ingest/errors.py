@@ -8,3 +8,7 @@ class BackupNotFoundError(BackupError):
 
 class InvalidBackupError(BackupError):
     """The file is not a readable Bluecoins database."""
+
+
+class BackupUnavailableError(BackupError):
+    """The backup source cannot be reached or is misconfigured (e.g. Google Drive)."""

@@ -4,10 +4,10 @@ Reads a Bluecoins `.fydb` backup into an in-memory domain `Ledger`. The backup i
 
 ## Use
 - CLI: `cd api && uv run cartos import [--path FILE]` prints counts and per-account balances (default path: `CARTOS_BACKUP_PATH`, `../sync/bluecoins.fydb`).
-- API: `POST /imports` (re)loads the backup and returns a summary; `GET /imports/latest` returns the last summary (404 before any import). Missing file gives 404, unreadable file 422. Decimals are serialized as strings.
+- API: `POST /imports` (re)loads the backup and returns a summary; `GET /imports/latest` returns the last summary (404 before any import). Missing file gives 404, unreadable file 422, unreachable source (Drive) 503. Decimals are serialized as strings.
 
 ## Design
-- `ingest/source.py`: `BackupSource` protocol; `LocalFileSource` now, Google Drive in M9.
+- `ingest/source.py`: `BackupSource` protocol; `LocalFileSource` or `GoogleDriveSource` (see `drive-sync.md`).
 - `ingest/bluecoins/normalize.py`: the only place that decodes Bluecoins encodings (amounts x 1,000,000, date text, `deletedTransaction` 6 = live, `reminderTransaction` non-zero = scheduled, account and transaction type ids).
 - `ingest/bluecoins/reader.py`: opens the file with `mode=ro&immutable=1` (no `-wal`/`-shm` files are created), skips placeholder accounts and deleted rows, joins categories, items and labels.
 - `domain/ledger.py`: `Account`, `Transaction` (one row/leg), `Transfer` (two legs collapsed, with linked expenses such as mortgage interest), `Ledger` (balances as of a date, with or without scheduled rows).

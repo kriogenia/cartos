@@ -10,6 +10,7 @@ from pathlib import Path
 from cartos.ingest.errors import BackupError
 from cartos.ingest.source import LocalFileSource
 from cartos.services.imports import import_backup
+from cartos.services.sources import backup_source_for
 from cartos.settings import get_settings
 
 
@@ -17,12 +18,12 @@ def main(argv: Sequence[str] | None = None) -> int:
     parser = argparse.ArgumentParser(prog="cartos")
     sub = parser.add_subparsers(dest="command", required=True)
     imp = sub.add_parser("import", help="read a Bluecoins backup and print a summary")
-    imp.add_argument("--path", type=Path, help="backup file (default: CARTOS_BACKUP_PATH)")
+    imp.add_argument("--path", type=Path, help="local backup file (default: the configured source)")
     args = parser.parse_args(argv)
 
-    path: Path = args.path or get_settings().backup_path
+    source = LocalFileSource(args.path) if args.path else backup_source_for(get_settings())
     try:
-        loaded = import_backup(LocalFileSource(path))
+        loaded = import_backup(source)
     except BackupError as exc:
         print(f"error: {exc}", file=sys.stderr)
         return 1

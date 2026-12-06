@@ -41,7 +41,8 @@ Each milestone is a sequence of **atomic commits** that the user reviews, commit
 - Pending (in `docs/plan/10-backlog.md`): a "due soon" reminders view that surfaces scheduled Bluecoins items, treasury maturities and insurance renewals.
 
 ## M9 Drive sync and NAS
-- `GoogleDriveSource` (OAuth, download latest backup), NAS deployment doc, auth plan, PWA path.
+- Done: `GoogleDriveSource` (service account, cached download of the Bluecoins sync file, offline fallback). See `docs/features/drive-sync.md` and ADR-0010.
+- Pending: NAS deployment doc, auth plan, PWA path.
 
 ## Backlog (documented, not scheduled)
 See [10-backlog](10-backlog.md): insurances list with keep/drop checkboxes to optimise the mortgage bonus.

@@ -8,6 +8,12 @@ services:
     environment:
       CARTOS_BACKUP_PATH: /data/sync/bluecoins.fydb
       CARTOS_APP_DB_PATH: /data/app/cartos.db
+      # Google Drive (docs/features/drive-sync.md): set CARTOS_BACKUP_SOURCE=drive and the
+      # folder id in .env; the key goes in ./data/drive-service-account.json.
+      CARTOS_BACKUP_SOURCE: ${CARTOS_BACKUP_SOURCE:-local}
+      CARTOS_DRIVE_FOLDER_ID: ${CARTOS_DRIVE_FOLDER_ID:-}
+      CARTOS_DRIVE_CREDENTIALS_PATH: /data/app/drive-service-account.json
+      CARTOS_DRIVE_CACHE_DIR: /data/app/drive
     volumes:
       - ./sync:/data/sync:ro # Bluecoins backup is read-only
       - ./data:/data/app

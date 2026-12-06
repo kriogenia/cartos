@@ -4,7 +4,7 @@ from fastapi import APIRouter, Depends, HTTPException
 
 from cartos.api.deps import get_backup_source, get_ledger_store
 from cartos.api.schemas import ImportSummaryOut
-from cartos.ingest.errors import BackupNotFoundError, InvalidBackupError
+from cartos.ingest.errors import BackupNotFoundError, BackupUnavailableError, InvalidBackupError
 from cartos.ingest.source import BackupSource
 from cartos.services.imports import LedgerStore, import_backup
 
@@ -23,6 +23,8 @@ def run_import(
         raise HTTPException(status_code=404, detail=str(exc)) from exc
     except InvalidBackupError as exc:
         raise HTTPException(status_code=422, detail=str(exc)) from exc
+    except BackupUnavailableError as exc:
+        raise HTTPException(status_code=503, detail=str(exc)) from exc
     return ImportSummaryOut.from_summary(store.current.summary)
 
 

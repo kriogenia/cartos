@@ -3,6 +3,8 @@ from pathlib import Path
 from fastapi.testclient import TestClient
 
 from cartos.api.deps import get_backup_source
+from cartos.ingest.drive import DriveClient, GoogleDriveSource
+from cartos.ingest.errors import BackupUnavailableError
 from cartos.ingest.source import LocalFileSource
 from cartos.main import create_app
 
@@ -43,3 +45,16 @@ def test_invalid_backup_is_422(tmp_path: Path) -> None:
     bad = tmp_path / "bad.fydb"
     bad.write_text("not sqlite")
     assert client_for(bad).post("/imports").status_code == 422
+
+
+def test_unavailable_source_is_503(tmp_path: Path) -> None:
+    def offline() -> DriveClient:
+        raise BackupUnavailableError("offline")
+
+    app = create_app()
+    app.dependency_overrides[get_backup_source] = lambda: GoogleDriveSource(
+        offline, "folder", "bluecoins.fydb", tmp_path
+    )
+    client = TestClient(app)
+    assert client.post("/imports").status_code == 503
+    assert client.get("/overview").status_code == 503

@@ -11,11 +11,11 @@ docker-compose.yml  justfile  .pre-commit-config.yaml  AGENTS.md
 
 ## API layers (dependencies point inward)
 - `domain/`: pure, Decimal-based models and calculations, no I/O: accounts, transactions, funds, treasury, loans, projections.
-- `ingest/`: `BackupSource` protocol (`LocalFileSource` now, `GoogleDriveSource` in M9); `bluecoins/` reader (read-only, `normalize.py`, category/label classification via settings); optional `SpreadsheetImporter` to seed Treasury positions and assumptions from `Dineros.xlsx`.
+- `ingest/`: `BackupSource` protocol (`LocalFileSource`, `GoogleDriveSource` with a local cache; `services/sources.py` picks one from settings); `bluecoins/` reader (read-only, `normalize.py`, category/label classification via settings); optional `SpreadsheetImporter` to seed Treasury positions and assumptions from `Dineros.xlsx`.
 - `storage/`: app SQLite DB (targets, goals, reminders, overrides, treasury positions, loan terms, assumptions); Alembic migrations.
 - `services/`: overview, funds, treasury, projections, loans, goals. Orchestrate ingest + storage + domain.
 - `api/routers/`: thin FastAPI routers with Pydantic schemas; OpenAPI is the contract for the web client.
-- `settings.py`: backup path, app DB path, category mapping, Drive credentials.
+- `settings.py`: backup source (local or Drive), backup path, app DB path, category mapping, Drive folder and service account key.
 
 ## Data flow
 `BackupSource` -> local copy of backup -> `BluecoinsReader` -> domain ledger (in memory, cached by file mtime) -> services -> routers -> web. App DB is merged at service level (targets, overrides), never written into the backup.

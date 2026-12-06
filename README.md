@@ -17,4 +17,4 @@ just hooks      # run all git hooks (prek) on every file
 just docker-up  # app on http://localhost:8080 (nginx proxies /api to the api service); runs the API as your user so data/ stays yours
 ```
 
-Put your Bluecoins backup at `sync/bluecoins.fydb` (gitignored), or set `CARTOS_BACKUP_PATH`.
+Put your Bluecoins backup at `sync/bluecoins.fydb` (gitignored), or set `CARTOS_BACKUP_PATH`. To read it from Google Drive instead, see [`docs/features/drive-sync.md`](docs/features/drive-sync.md).

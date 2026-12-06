@@ -1,4 +1,5 @@
 from pathlib import Path
+from typing import Literal
 
 from pydantic_settings import BaseSettings, SettingsConfigDict
 
@@ -10,7 +11,13 @@ class Settings(BaseSettings):
 
     model_config = SettingsConfigDict(env_prefix="CARTOS_", env_file=".env", extra="ignore")
 
+    # Bluecoins backup: a local file, or Google Drive (docs/features/drive-sync.md).
+    backup_source: Literal["local", "drive"] = "local"
     backup_path: Path = Path("../sync/bluecoins.fydb")
+    drive_folder_id: str = ""
+    drive_file_name: str = "bluecoins.fydb"
+    drive_credentials_path: Path = Path("../data/drive-service-account.json")
+    drive_cache_dir: Path = Path("../data/drive")
     app_db_path: Path = Path("../data/cartos.db")
     cors_origins: list[str] = ["http://localhost:5173"]
 

@@ -6,16 +6,17 @@ from sqlalchemy.orm import Session
 
 from cartos.domain.classification import Classifier
 from cartos.domain.ledger import Ledger
-from cartos.ingest.errors import BackupNotFoundError, InvalidBackupError
-from cartos.ingest.source import BackupSource, LocalFileSource
+from cartos.ingest.errors import BackupNotFoundError, BackupUnavailableError, InvalidBackupError
+from cartos.ingest.source import BackupSource
 from cartos.services.imports import LedgerStore, import_backup
+from cartos.services.sources import backup_source_for
 from cartos.settings import Settings, get_settings
 from cartos.storage.db import Database
 from cartos.storage.repository import PlanRepository
 
 
 def get_backup_source(settings: Annotated[Settings, Depends(get_settings)]) -> BackupSource:
-    return LocalFileSource(settings.backup_path)
+    return backup_source_for(settings)
 
 
 def get_ledger_store(request: Request) -> LedgerStore:
@@ -35,6 +36,8 @@ def get_ledger(
             raise HTTPException(status_code=404, detail=str(exc)) from exc
         except InvalidBackupError as exc:
             raise HTTPException(status_code=422, detail=str(exc)) from exc
+        except BackupUnavailableError as exc:
+            raise HTTPException(status_code=503, detail=str(exc)) from exc
     return store.current.ledger
 
 
