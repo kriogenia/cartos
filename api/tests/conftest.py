@@ -14,6 +14,16 @@ from tests.builders import (
 )
 
 
+@pytest.fixture(autouse=True)
+def no_google_drive(monkeypatch: pytest.MonkeyPatch) -> None:
+    """Ignore any Drive settings in a developer's .env: tests must never touch the real Drive
+    (an API test that saves would otherwise upload its throwaway database over the real backup).
+    Environment variables take precedence over .env."""
+    monkeypatch.setenv("CARTOS_BACKUP_SOURCE", "local")
+    monkeypatch.setenv("CARTOS_DRIVE_FOLDER_ID", "")
+    monkeypatch.setenv("CARTOS_DRIVE_DB_BACKUP_FILE_ID", "")
+
+
 @pytest.fixture
 def backup_path(tmp_path: Path) -> Path:
     """A tiny backup following the author's conventions (fund, fees, mortgage, scheduled rows)."""

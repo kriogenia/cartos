@@ -17,7 +17,7 @@ Run `just check` before proposing a change.
 ## Data rules
 - `sync/`, `data/` and `.env` hold personal financial data. **Never commit, print in full, or copy them into docs/tests.** Tests use small anonymized fixtures.
 - The Bluecoins backup is **read-only** (ADR-0001). Open it with `?mode=ro&immutable=1` or on a copy. App-owned data goes in the separate app DB (ADR-0002): change its schema only with an Alembic migration in `api/src/cartos/storage/migrations`, and keep decimals as text.
-- Do not send personal data to external services.
+- Do not send personal data to external services. The one exception is the author's own Google Drive through the configured service account (ADR-0010, ADR-0011).
 
 ## Architecture rules (see `docs/plan/04-architecture.md`)
 - Dependencies point inward: `api/routers` -> `services` -> (`ingest`, `storage`) -> `domain`. `domain/` is pure: no I/O, no framework imports.

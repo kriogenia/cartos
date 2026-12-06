@@ -14,6 +14,7 @@ services:
       CARTOS_DRIVE_FOLDER_ID: ${CARTOS_DRIVE_FOLDER_ID:-}
       CARTOS_DRIVE_CREDENTIALS_PATH: /data/app/drive-service-account.json
       CARTOS_DRIVE_CACHE_DIR: /data/app/drive
+      CARTOS_DRIVE_DB_BACKUP_FILE_ID: ${CARTOS_DRIVE_DB_BACKUP_FILE_ID:-}
     volumes:
       - ./sync:/data/sync:ro # Bluecoins backup is read-only
       - ./data:/data/app

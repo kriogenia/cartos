@@ -42,6 +42,7 @@ Each milestone is a sequence of **atomic commits** that the user reviews, commit
 
 ## M9 Drive sync and NAS
 - Done: `GoogleDriveSource` (service account, cached download of the Bluecoins sync file, offline fallback). See `docs/features/drive-sync.md` and ADR-0010.
+- Done: app database backed up to one Drive file after each change, `cartos backup` / `cartos restore` (ADR-0011).
 - Pending: NAS deployment doc, auth plan, PWA path.
 
 ## Backlog (documented, not scheduled)

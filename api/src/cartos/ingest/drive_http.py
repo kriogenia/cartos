@@ -1,6 +1,7 @@
-"""Google Drive v3 REST client authenticated with a service account (ADR-0010).
+"""Google Drive v3 REST client authenticated with a service account (ADR-0010, ADR-0011).
 
-Read-only scope. Only file metadata and content of the configured folder are requested.
+The service account only sees what the author shares with it: the Bluecoins folder (Viewer) and,
+optionally, one placeholder file it overwrites with the app database backup (Editor).
 """
 
 from __future__ import annotations
@@ -12,8 +13,11 @@ from typing import Any, Protocol
 from cartos.ingest.drive import DriveFile
 from cartos.ingest.errors import BackupUnavailableError
 
-DRIVE_SCOPE = "https://www.googleapis.com/auth/drive.readonly"
+# Full scope is needed to overwrite the backup file; sharing limits what the account can reach.
+DRIVE_SCOPE = "https://www.googleapis.com/auth/drive"
 FILES_URL = "https://www.googleapis.com/drive/v3/files"
+UPLOAD_URL = "https://www.googleapis.com/upload/drive/v3/files"
+SIMPLE_UPLOAD_LIMIT = 5 * 1024 * 1024
 TIMEOUT_SECONDS = 30
 CHUNK_BYTES = 1 << 20
 
@@ -31,6 +35,16 @@ class HttpResponse(Protocol):
 class HttpSession(Protocol):
     def get(
         self, url: str, *, params: Mapping[str, str], stream: bool, timeout: float
+    ) -> HttpResponse: ...
+
+    def patch(
+        self,
+        url: str,
+        *,
+        params: Mapping[str, str],
+        data: bytes,
+        headers: Mapping[str, str],
+        timeout: float,
     ) -> HttpResponse: ...
 
 
@@ -80,14 +94,46 @@ class HttpDriveClient:
         finally:
             response.close()
 
+    def upload(self, file_id: str, src: Path) -> None:
+        """Replace the content of an existing file (Drive keeps the old one as a revision).
+
+        Service accounts have no storage quota, so they cannot create files in a personal Drive;
+        overwriting a file the author owns and shared as Editor is allowed.
+        """
+        data = src.read_bytes()
+        if len(data) > SIMPLE_UPLOAD_LIMIT:
+            raise BackupUnavailableError(f"{src.name} is over the 5 MB simple-upload limit")
+        params = {"uploadType": "media", "supportsAllDrives": "true", "fields": "id"}
+        headers = {"Content-Type": "application/x-sqlite3"}
+        try:
+            response = self._session.patch(
+                f"{UPLOAD_URL}/{file_id}",
+                params=params,
+                data=data,
+                headers=headers,
+                timeout=TIMEOUT_SECONDS,
+            )
+        except Exception as exc:  # network and token-refresh errors from requests/google-auth
+            raise BackupUnavailableError(f"Google Drive unreachable: {exc}") from exc
+        self._check(response).close()
+
     def _get(self, url: str, params: Mapping[str, str], *, stream: bool) -> HttpResponse:
         try:
             response = self._session.get(url, params=params, stream=stream, timeout=TIMEOUT_SECONDS)
         except Exception as exc:  # network and token-refresh errors from requests/google-auth
             raise BackupUnavailableError(f"Google Drive unreachable: {exc}") from exc
+        return self._check(response)
+
+    @staticmethod
+    def _check(response: HttpResponse) -> HttpResponse:
         if response.status_code != 200:
             response.close()
-            raise BackupUnavailableError(f"Google Drive returned HTTP {response.status_code}")
+            hint = (
+                " (is it shared with the service account?)"
+                if response.status_code in (403, 404)
+                else ""
+            )
+            raise BackupUnavailableError(f"Google Drive returned HTTP {response.status_code}{hint}")
         return response
 
 

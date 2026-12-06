@@ -18,6 +18,8 @@ class Settings(BaseSettings):
     drive_file_name: str = "bluecoins.fydb"
     drive_credentials_path: Path = Path("../data/drive-service-account.json")
     drive_cache_dir: Path = Path("../data/drive")
+    # Drive file the app database is copied to after each change (empty: no backup).
+    drive_db_backup_file_id: str = ""
     app_db_path: Path = Path("../data/cartos.db")
     cors_origins: list[str] = ["http://localhost:5173"]
 

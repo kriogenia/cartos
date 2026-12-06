@@ -145,11 +145,27 @@ class FakeSession:
     def __init__(self, response: FakeResponse | Exception) -> None:
         self.response = response
         self.calls: list[tuple[str, Mapping[str, str]]] = []
+        self.uploaded: bytes | None = None
 
     def get(
         self, url: str, *, params: Mapping[str, str], stream: bool, timeout: float
     ) -> FakeResponse:
         self.calls.append((url, params))
+        if isinstance(self.response, Exception):
+            raise self.response
+        return self.response
+
+    def patch(
+        self,
+        url: str,
+        *,
+        params: Mapping[str, str],
+        data: bytes,
+        headers: Mapping[str, str],
+        timeout: float,
+    ) -> FakeResponse:
+        self.calls.append((url, params))
+        self.uploaded = data
         if isinstance(self.response, Exception):
             raise self.response
         return self.response
@@ -191,6 +207,23 @@ def test_http_download_writes_content(tmp_path: Path) -> None:
     HttpDriveClient(session).download("abc", dest)
     assert dest.stat().st_size == 3_000_000
     assert session.calls[0][1]["alt"] == "media"
+
+
+def test_http_upload_overwrites_file(tmp_path: Path) -> None:
+    src = tmp_path / "db"
+    src.write_bytes(b"sqlite")
+    session = FakeSession(FakeResponse(200, {"id": "abc"}))
+    HttpDriveClient(session).upload("abc", src)
+    url, params = session.calls[0]
+    assert url.endswith("/upload/drive/v3/files/abc") and params["uploadType"] == "media"
+    assert session.uploaded == b"sqlite"
+
+
+def test_http_upload_forbidden_hints_at_sharing(tmp_path: Path) -> None:
+    src = tmp_path / "db"
+    src.write_bytes(b"sqlite")
+    with pytest.raises(BackupUnavailableError, match="shared with the service account"):
+        HttpDriveClient(FakeSession(FakeResponse(403))).upload("abc", src)
 
 
 def test_service_account_key_missing(tmp_path: Path) -> None:

@@ -11,7 +11,9 @@ from cartos.api.routers import (
     projections,
     treasury,
 )
+from cartos.services.db_backup import BackupScheduler
 from cartos.services.imports import LedgerStore
+from cartos.services.sources import database_backup_for
 from cartos.settings import get_settings
 
 # Direct browser access (e.g. the Vite dev server without its proxy) from any local port.
@@ -29,6 +31,8 @@ def create_app() -> FastAPI:
         allow_headers=["*"],
     )
     app.state.ledger_store = LedgerStore()
+    db_backup = database_backup_for(settings)
+    app.state.db_backup = BackupScheduler(db_backup.backup) if db_backup else None
     app.include_router(health.router)
     app.include_router(imports.router)
     app.include_router(overview.router)

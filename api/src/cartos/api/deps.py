@@ -8,6 +8,7 @@ from cartos.domain.classification import Classifier
 from cartos.domain.ledger import Ledger
 from cartos.ingest.errors import BackupNotFoundError, BackupUnavailableError, InvalidBackupError
 from cartos.ingest.source import BackupSource
+from cartos.services.db_backup import BackupScheduler
 from cartos.services.imports import LedgerStore, import_backup
 from cartos.services.sources import backup_source_for
 from cartos.settings import Settings, get_settings
@@ -51,7 +52,8 @@ def get_session(
     """A session on the app database, created (and migrated) on first use."""
     database: Database | None = getattr(request.app.state, "database", None)
     if database is None:
-        database = Database(settings.app_db_path)
+        backup: BackupScheduler | None = getattr(request.app.state, "db_backup", None)
+        database = Database(settings.app_db_path, on_change=backup.request if backup else None)
         request.app.state.database = database
     with database.session() as session:
         yield session
