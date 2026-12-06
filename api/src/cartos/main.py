@@ -6,6 +6,7 @@ from cartos.api.routers import (
     health,
     imports,
     loans,
+    mortgage_bonus,
     overview,
     planning,
     projections,
@@ -40,6 +41,7 @@ def create_app() -> FastAPI:
     app.include_router(treasury.router)
     app.include_router(projections.router)
     app.include_router(loans.router)
+    app.include_router(mortgage_bonus.router)
     app.include_router(planning.router)
     return app
 

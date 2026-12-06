@@ -1,3 +1,4 @@
+from dataclasses import replace
 from datetime import date
 from decimal import Decimal
 from pathlib import Path
@@ -141,7 +142,7 @@ def test_allocation_plans_keep_their_steps_in_order(tmp_path: Path) -> None:
     steps = (
         Step(StepKind.FIXED, 5, D("50"), D("12.17")),
         Step(StepKind.MIN_BALANCE, 3, D("6000")),
-        Step(StepKind.LOAN, 9),
+        Step(StepKind.LOAN, 9, note="Car first: highest rate"),
         Step(StepKind.REST, 2),
     )
     with Database(tmp_path / "app.db").session() as session:
@@ -215,3 +216,57 @@ def test_a_database_from_before_taxes_and_bonuses_gets_safe_defaults(tmp_path: P
         repo = PlanRepository(session)
         assert repo.cash_terms()[3].tax_rate == D(0)  # untaxed, as before
         assert repo.allocation_plans()[0].steps == (Step(StepKind.FIXED, 5, D("50"), None),)
+
+
+def test_mortgage_bonus_config_round_trips_and_is_replaced_whole(tmp_path: Path) -> None:
+    from cartos.domain.mortgage_bonus import (
+        BonusConfig,
+        BonusGroup,
+        BonusProduct,
+        BonusTerms,
+        BundleTier,
+    )
+
+    terms = BonusTerms(
+        base_rate=D("0.04"),
+        bonus_from=date(2027, 2, 1),
+        total_cap=D("0.01"),
+        group_caps={BonusGroup.INCOME: D("0.005"), BonusGroup.INVESTMENT: D("0.003")},
+        bundle_tiers=(BundleTier(D("500.01"), D("0.03")), BundleTier(D("1000.01"), D("0.04"))),
+        bundle_min_policies=2,
+    )
+    products = (
+        BonusProduct("Salary", BonusGroup.INCOME, D("0.005"), always=True),
+        BonusProduct(
+            "Home", BonusGroup.INSURANCE, D("0.002"), D("400.10"), D("150"), min_premium=D(300)
+        ),
+        BonusProduct(
+            "Life",
+            BonusGroup.INSURANCE,
+            D("0.001"),
+            D("423.56"),
+            bundled=True,
+            renewal=date(2026, 6, 30),
+            premiums=((2026, D("423.56")), (2027, D("432.95"))),
+        ),
+        BonusProduct(
+            "Fund",
+            BonusGroup.INVESTMENT,
+            D("0.001"),
+            selected=False,
+            account_id=9,
+            min_balance=D(10_000),
+        ),
+    )
+    with Database(tmp_path / "app.db").session() as session:
+        repo = PlanRepository(session)
+        assert repo.bonus_config(3) is None
+        saved = repo.save_bonus_config(BonusConfig(3, terms, products))
+        assert saved.terms == terms
+        assert [replace(p, id=None) for p in saved.products] == list(products)
+        assert all(p.id is not None for p in saved.products)
+
+        again = repo.save_bonus_config(BonusConfig(3, terms, products[:1]))
+        assert [p.name for p in again.products] == ["Salary"]
+        assert repo.delete_bonus_config(3) and repo.bonus_config(3) is None
+        assert not repo.delete_bonus_config(3)

@@ -71,6 +71,8 @@ class Step:
     backup_id: int | None = None
     """``transfer`` and ``inflow``: a cash account or fund that receives what a loan destination
     cannot take."""
+    note: str | None = None
+    """The author's own words about the step (why, what it is for). Not used by the simulation."""
 
 
 @dataclass(frozen=True, slots=True)

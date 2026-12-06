@@ -2,6 +2,8 @@
 
 ## Insurances and the mortgage bonus
 
+**Status:** done as the Mortgage bonus page (`docs/features/mortgage-bonus.md`, ADR-0012): products with points, caps, conditions, keep checkboxes, per-product value and the cheapest combination. Premiums by policy year, renewal dates and a bundle discount followed (migration 0010). Still open: feeding renewal dates to the reminders, and a "keep anyway" flag.
+
 **Goal.** One place that lists all insurances with their costs and details, with a checkbox per insurance to choose which ones to keep, and shows what that choice does to the mortgage (the bonified rate depends on holding some of them) and to the total cost.
 
 **Why.** Today the Loans page takes a single number, "monthly cost of the products required for the bonus", and answers one question (when do they stop paying for themselves). Real decisions are per product: some are required by the bank, some earn a rate reduction, some are just cover you want.

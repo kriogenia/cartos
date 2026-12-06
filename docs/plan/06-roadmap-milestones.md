@@ -46,4 +46,4 @@ Each milestone is a sequence of **atomic commits** that the user reviews, commit
 - Pending: NAS deployment doc, auth plan, PWA path.
 
 ## Backlog (documented, not scheduled)
-See [10-backlog](10-backlog.md): insurances list with keep/drop checkboxes to optimise the mortgage bonus.
+See [10-backlog](10-backlog.md). The mortgage bonus page (insurances with keep/drop checkboxes) is done: `docs/features/mortgage-bonus.md`.

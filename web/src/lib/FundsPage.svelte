@@ -20,7 +20,7 @@
     valueVsInvested,
   } from './charts/series';
   import { formatEuro, formatPercent, isNegative } from './format';
-  import { ALL_FUNDS_ID, hasFlow, newestFirst, PERIODS } from './funds';
+  import { ALL_FUNDS_ID, hasFlow, newestFirst, PERIODS, returnNote, weekStartLabel } from './funds';
 
   let funds = $state<FundSummary[]>([]);
   let fundId = $state<number | null>(null);
@@ -257,9 +257,9 @@
     <div class="scroll">
       <table class="wide">
         <caption>
-          {PERIODS.find((p) => p.value === period)?.label} performance, newest first. Return chains monthly
-          returns that weight deposits by the time they were invested, so contributions do not inflate
-          it.
+          {PERIODS.find((p) => p.value === period)?.label} performance, newest first. {returnNote(
+            period,
+          )}
         </caption>
         <thead>
           <tr>
@@ -279,7 +279,9 @@
           {#each rows as r (r.period_start)}
             <tr>
               <th scope="row">
-                {r.label}{#if r.partial}<span class="hint"> (so far)</span>{/if}
+                {r.label}{#if period === 'week'}<span class="hint">
+                    · {weekStartLabel(r.period_start)}
+                  </span>{/if}{#if r.partial}<span class="hint"> (so far)</span>{/if}
               </th>
               <td class="num">{formatEuro(r.contributions)}</td>
               {#if showSaveback}<td class="num">{formatEuro(r.saveback)}</td>{/if}

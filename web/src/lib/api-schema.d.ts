@@ -33,7 +33,7 @@ export interface paths {
         };
         /**
          * Performance
-         * @description Monthly, quarterly or yearly rows (oldest first) plus the fund's totals.
+         * @description Weekly, monthly, quarterly or yearly rows (oldest first) plus the fund's totals.
          */
         get: operations["performance_funds__fund_id__performance_get"];
         put?: never;
@@ -141,6 +141,52 @@ export interface paths {
          * @description Forget the terms of a loan: they go back to being inferred from Bluecoins.
          */
         delete: operations["delete_terms_loans__account_id__terms_delete"];
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/mortgage-bonus": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Loans
+         * @description Mortgages and loans (mortgages first), and whether their bonus terms are entered.
+         */
+        get: operations["loans_mortgage_bonus_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/mortgage-bonus/{account_id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Get Bonus
+         * @description The cost of the loan for a choice of products, against keeping everything, keeping only
+         *     what is always kept, and the cheapest combination; plus what each product is worth.
+         */
+        get: operations["get_bonus_mortgage_bonus__account_id__get"];
+        /**
+         * Put Bonus
+         * @description Save the bonus terms and the whole product list (it replaces the previous one).
+         */
+        put: operations["put_bonus_mortgage_bonus__account_id__put"];
+        post?: never;
+        /** Delete Bonus */
+        delete: operations["delete_bonus_mortgage_bonus__account_id__delete"];
         options?: never;
         head?: never;
         patch?: never;
@@ -402,6 +448,15 @@ export interface components {
             /** Name */
             name: string;
         };
+        /** AccountChoiceOut */
+        AccountChoiceOut: {
+            /** Balance */
+            balance: string;
+            /** Id */
+            id: number;
+            /** Name */
+            name: string;
+        };
         /** AccountOptionOut */
         AccountOptionOut: {
             /** Balance */
@@ -473,6 +528,224 @@ export interface components {
             /** P90 */
             p90: string;
         };
+        /** BonusConfigIn */
+        BonusConfigIn: {
+            /** Products */
+            products: components["schemas"]["BonusProductIn"][];
+            terms: components["schemas"]["BonusTermsIn"];
+        };
+        /** BonusLoanChoiceOut */
+        BonusLoanChoiceOut: {
+            /** Account Id */
+            account_id: number;
+            /** Configured */
+            configured: boolean;
+            /** Kind */
+            kind: string;
+            /** Name */
+            name: string;
+        };
+        /** BonusLoanOut */
+        BonusLoanOut: {
+            /** Balance */
+            balance: string;
+            /** Current Payment */
+            current_payment: string;
+            /** Current Rate */
+            current_rate: string;
+            /**
+             * Next Payment
+             * Format: date
+             */
+            next_payment: string;
+            /** Payments Left */
+            payments_left: number;
+            /** Payoff Date */
+            payoff_date: string | null;
+        };
+        /** BonusOutcomeOut */
+        BonusOutcomeOut: {
+            /** Discount To End */
+            discount_to_end: string;
+            /** First Year Interest */
+            first_year_interest: string;
+            /** First Year Products */
+            first_year_products: string;
+            /** First Year Total */
+            first_year_total: string;
+            /** Interest To End */
+            interest_to_end: string;
+            /** Kept */
+            kept: number[];
+            /** Monthly Total */
+            monthly_total: string;
+            /** Payment */
+            payment: string;
+            /** Payoff Date */
+            payoff_date: string | null;
+            /** Points */
+            points: string;
+            /** Products Monthly */
+            products_monthly: string;
+            /** Products To End */
+            products_to_end: string;
+            /** Rate */
+            rate: string;
+            /** Total To End */
+            total_to_end: string;
+        };
+        /** BonusProductIn */
+        BonusProductIn: {
+            /** Account Id */
+            account_id?: number | null;
+            /**
+             * Always
+             * @default false
+             */
+            always: boolean;
+            /**
+             * Annual Cost
+             * @default 0
+             */
+            annual_cost: number | string;
+            /**
+             * Bundled
+             * @default false
+             */
+            bundled: boolean;
+            /**
+             * Cost If Dropped
+             * @default 0
+             */
+            cost_if_dropped: number | string;
+            /**
+             * Group
+             * @enum {string}
+             */
+            group: "income" | "insurance" | "investment";
+            /** Min Balance */
+            min_balance?: number | string | null;
+            /** Min Premium */
+            min_premium?: number | string | null;
+            /** Name */
+            name: string;
+            /** Points */
+            points: number | string;
+            /** Premiums */
+            premiums?: components["schemas"]["PremiumIn-Input"][];
+            /** Renewal Date */
+            renewal_date?: string | null;
+            /**
+             * Selected
+             * @default true
+             */
+            selected: boolean;
+        };
+        /** BonusProductOut */
+        BonusProductOut: {
+            /** Account Id */
+            account_id?: number | null;
+            /**
+             * Always
+             * @default false
+             */
+            always: boolean;
+            /**
+             * Annual Cost
+             * @default 0
+             */
+            annual_cost: string;
+            /**
+             * Bundled
+             * @default false
+             */
+            bundled: boolean;
+            /**
+             * Cost If Dropped
+             * @default 0
+             */
+            cost_if_dropped: string;
+            /** Eligible */
+            eligible: boolean;
+            /**
+             * Group
+             * @enum {string}
+             */
+            group: "income" | "insurance" | "investment";
+            /** Id */
+            id: number;
+            /** Min Balance */
+            min_balance?: string | null;
+            /** Min Premium */
+            min_premium?: string | null;
+            /** Name */
+            name: string;
+            /** Points */
+            points: string;
+            /** Premiums */
+            premiums?: components["schemas"]["PremiumIn-Output"][];
+            /** Renewal Date */
+            renewal_date?: string | null;
+            /**
+             * Selected
+             * @default true
+             */
+            selected: boolean;
+            value: components["schemas"]["ProductValueOut"] | null;
+        };
+        /**
+         * BonusTermsIn
+         * @description From the loan contract. Rates and points are fractions: 0.032 is 3.20%, 0.002 is 0.20.
+         */
+        BonusTermsIn: {
+            /** Base Rate */
+            base_rate: number | string;
+            /**
+             * Bonus From
+             * Format: date
+             */
+            bonus_from: string;
+            /**
+             * Bundle Min Policies
+             * @default 2
+             */
+            bundle_min_policies: number;
+            /** Bundle Tiers */
+            bundle_tiers?: components["schemas"]["BundleTierIn-Input"][];
+            /** Income Cap */
+            income_cap?: number | string | null;
+            /** Insurance Cap */
+            insurance_cap?: number | string | null;
+            /** Investment Cap */
+            investment_cap?: number | string | null;
+            /** Total Cap */
+            total_cap: number | string;
+        };
+        /** BonusTermsOut */
+        BonusTermsOut: {
+            /** Base Rate */
+            base_rate: string;
+            /**
+             * Bonus From
+             * Format: date
+             */
+            bonus_from: string;
+            /**
+             * Bundle Min Policies
+             * @default 2
+             */
+            bundle_min_policies: number;
+            /** Bundle Tiers */
+            bundle_tiers?: components["schemas"]["BundleTierIn-Output"][];
+            /** Income Cap */
+            income_cap?: string | null;
+            /** Insurance Cap */
+            insurance_cap?: string | null;
+            /** Investment Cap */
+            investment_cap?: string | null;
+            /** Total Cap */
+            total_cap: string;
+        };
         /** BreakEvenOut */
         BreakEvenOut: {
             /** First Unprofitable */
@@ -485,6 +758,20 @@ export interface components {
             total_net_until: string;
             /** Yearly */
             yearly: components["schemas"]["YearlySavingOut"][];
+        };
+        /** BundleTierIn */
+        "BundleTierIn-Input": {
+            /** Discount */
+            discount: number | string;
+            /** From Total */
+            from_total: number | string;
+        };
+        /** BundleTierIn */
+        "BundleTierIn-Output": {
+            /** Discount */
+            discount: string;
+            /** From Total */
+            from_total: string;
         };
         /**
          * CashTermsIn
@@ -638,6 +925,20 @@ export interface components {
             /** Unpaired Transfer Legs */
             unpaired_transfer_legs: number;
         };
+        /** InsuranceSuggestionOut */
+        InsuranceSuggestionOut: {
+            /** Last Amount */
+            last_amount: string;
+            /**
+             * Last Date
+             * Format: date
+             */
+            last_date: string;
+            /** Name */
+            name: string;
+            /** Payments */
+            payments: number;
+        };
         /** KindTotalOut */
         KindTotalOut: {
             /** Kind */
@@ -773,6 +1074,27 @@ export interface components {
             /** Wealth */
             wealth: string;
         };
+        /** MortgageBonusOut */
+        MortgageBonusOut: {
+            /** Account Id */
+            account_id: number;
+            /** Accounts */
+            accounts: components["schemas"]["AccountChoiceOut"][];
+            cheapest: components["schemas"]["BonusOutcomeOut"] | null;
+            everything: components["schemas"]["BonusOutcomeOut"] | null;
+            loan: components["schemas"]["BonusLoanOut"] | null;
+            minimum: components["schemas"]["BonusOutcomeOut"] | null;
+            /** Name */
+            name: string;
+            /** Products */
+            products: components["schemas"]["BonusProductOut"][];
+            selection: components["schemas"]["BonusOutcomeOut"] | null;
+            /** Suggestions */
+            suggestions: components["schemas"]["InsuranceSuggestionOut"][];
+            terms: components["schemas"]["BonusTermsOut"] | null;
+            /** Warnings */
+            warnings: string[];
+        };
         /** NetWorthPointOut */
         NetWorthPointOut: {
             /** Assets */
@@ -830,7 +1152,7 @@ export interface components {
          * Period
          * @enum {string}
          */
-        Period: "month" | "quarter" | "year";
+        Period: "week" | "month" | "quarter" | "year";
         /** PeriodRowOut */
         PeriodRowOut: {
             /** Adjustments */
@@ -1069,6 +1391,20 @@ export interface components {
             /** Type */
             type: string;
         };
+        /** PremiumIn */
+        "PremiumIn-Input": {
+            /** Amount */
+            amount: number | string;
+            /** Year */
+            year: number;
+        };
+        /** PremiumIn */
+        "PremiumIn-Output": {
+            /** Amount */
+            amount: string;
+            /** Year */
+            year: number;
+        };
         /** PrepayOut */
         PrepayOut: {
             /** Advantage Of Investing */
@@ -1081,6 +1417,15 @@ export interface components {
             months: number;
             /** Prepay Pot */
             prepay_pot: string;
+        };
+        /** ProductValueOut */
+        ProductValueOut: {
+            /** Points Added */
+            points_added: string;
+            /** Value First Year */
+            value_first_year: string;
+            /** Value To End */
+            value_to_end: string;
         };
         /** ProjectionSettingsIn */
         ProjectionSettingsIn: {
@@ -1163,6 +1508,8 @@ export interface components {
              * @enum {string}
              */
             kind: "fixed" | "min_balance" | "loan" | "rest" | "transfer" | "inflow";
+            /** Note */
+            note?: string | null;
             /** Source Id */
             source_id?: number | null;
             /** Start */
@@ -1184,6 +1531,8 @@ export interface components {
             bonus?: string | null;
             /** Kind */
             kind: string;
+            /** Note */
+            note?: string | null;
             /** Source Id */
             source_id?: number | null;
             /** Source Name */
@@ -1550,6 +1899,124 @@ export interface operations {
         };
     };
     delete_terms_loans__account_id__terms_delete: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                account_id: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    loans_mortgage_bonus_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["BonusLoanChoiceOut"][];
+                };
+            };
+        };
+    };
+    get_bonus_mortgage_bonus__account_id__get: {
+        parameters: {
+            query?: {
+                /** @description Product ids to keep, comma-separated (default: the saved selection) */
+                selected?: string | null;
+            };
+            header?: never;
+            path: {
+                account_id: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["MortgageBonusOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    put_bonus_mortgage_bonus__account_id__put: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                account_id: number;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["BonusConfigIn"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["MortgageBonusOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    delete_bonus_mortgage_bonus__account_id__delete: {
         parameters: {
             query?: never;
             header?: never;

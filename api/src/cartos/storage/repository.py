@@ -9,6 +9,13 @@ from sqlalchemy import delete, select
 from sqlalchemy.orm import Session
 
 from cartos.domain.allocation import AllocationPlan, Step, StepKind
+from cartos.domain.mortgage_bonus import (
+    BonusConfig,
+    BonusGroup,
+    BonusProduct,
+    BonusTerms,
+    BundleTier,
+)
 from cartos.domain.plans import (
     AccountPlan,
     CashTerms,
@@ -20,6 +27,10 @@ from cartos.storage.models import (
     AccountPlanRow,
     AllocationPlanRow,
     AllocationStepRow,
+    BonusBundleTierRow,
+    BonusPremiumRow,
+    BonusProductRow,
+    BonusTermsRow,
     CashTermsRow,
     LoanTermsRow,
     SettingRow,
@@ -145,6 +156,7 @@ class PlanRepository:
                     s.source_account_id,
                     s.start_date,
                     s.backup_account_id,
+                    s.note,
                 )
             )
         return [AllocationPlan(p.name, tuple(by_plan.get(p.id, ())), p.id) for p in plans]
@@ -170,6 +182,7 @@ class PlanRepository:
                     source_account_id=step.source_id,
                     start_date=step.start,
                     backup_account_id=step.backup_id,
+                    note=step.note,
                 )
             )
         self._session.commit()
@@ -224,3 +237,140 @@ class PlanRepository:
             row.value = str(getattr(settings, f.name))
             self._session.add(row)
         self._session.commit()
+
+    # --- mortgage bonus --------------------------------------------------------------------
+    _CAP_COLUMNS = (
+        (BonusGroup.INCOME, "income_cap"),
+        (BonusGroup.INSURANCE, "insurance_cap"),
+        (BonusGroup.INVESTMENT, "investment_cap"),
+    )
+
+    def bonus_config(self, account_id: int) -> BonusConfig | None:
+        row = self._session.get(BonusTermsRow, account_id)
+        if row is None:
+            return None
+        caps = {
+            group: value
+            for group, column in self._CAP_COLUMNS
+            if (value := getattr(row, column)) is not None
+        }
+        products = self._session.scalars(
+            select(BonusProductRow)
+            .where(BonusProductRow.loan_account_id == account_id)
+            .order_by(BonusProductRow.position)
+        ).all()
+        tiers = self._session.scalars(
+            select(BonusBundleTierRow)
+            .where(BonusBundleTierRow.loan_account_id == account_id)
+            .order_by(BonusBundleTierRow.id)
+        ).all()
+        premiums: dict[int, list[tuple[int, Decimal]]] = {}
+        for pr in self._session.scalars(
+            select(BonusPremiumRow)
+            .where(BonusPremiumRow.product_id.in_([p.id for p in products]))
+            .order_by(BonusPremiumRow.year)
+        ):
+            premiums.setdefault(pr.product_id, []).append((pr.year, pr.amount))
+        return BonusConfig(
+            account_id=account_id,
+            terms=BonusTerms(
+                row.base_rate,
+                row.bonus_from,
+                row.total_cap,
+                caps,
+                tuple(BundleTier(t.from_total, t.discount) for t in tiers),
+                row.bundle_min_policies,
+            ),
+            products=tuple(
+                BonusProduct(
+                    name=p.name,
+                    group=BonusGroup(p.bonus_group),
+                    points=p.points,
+                    annual_cost=p.annual_cost,
+                    cost_if_dropped=p.cost_if_dropped,
+                    always=p.always,
+                    selected=p.selected,
+                    min_premium=p.min_premium,
+                    account_id=p.account_id,
+                    min_balance=p.min_balance,
+                    bundled=p.bundled,
+                    renewal=p.renewal_date,
+                    premiums=tuple(premiums.get(p.id, ())),
+                    id=p.id,
+                )
+                for p in products
+            ),
+        )
+
+    def save_bonus_config(self, config: BonusConfig) -> BonusConfig:
+        """Insert or replace a loan's bonus terms and its whole product list."""
+        t = config.terms
+        row = self._session.get(BonusTermsRow, config.account_id) or BonusTermsRow(
+            account_id=config.account_id
+        )
+        row.base_rate, row.bonus_from, row.total_cap = t.base_rate, t.bonus_from, t.total_cap
+        for group, column in self._CAP_COLUMNS:
+            setattr(row, column, t.group_caps.get(group))
+        row.bundle_min_policies = t.bundle_min_policies
+        self._session.add(row)
+        self._session.flush()
+        self._delete_bonus_children(config.account_id)
+        for tier in t.bundle_tiers:
+            self._session.add(
+                BonusBundleTierRow(
+                    loan_account_id=config.account_id,
+                    from_total=tier.from_total,
+                    discount=tier.discount,
+                )
+            )
+        for position, p in enumerate(config.products):
+            product_row = BonusProductRow(
+                loan_account_id=config.account_id,
+                position=position,
+                name=p.name,
+                bonus_group=p.group.value,
+                points=p.points,
+                annual_cost=p.annual_cost,
+                cost_if_dropped=p.cost_if_dropped,
+                always=p.always,
+                selected=p.selected,
+                min_premium=p.min_premium,
+                account_id=p.account_id,
+                min_balance=p.min_balance,
+                bundled=p.bundled,
+                renewal_date=p.renewal,
+            )
+            self._session.add(product_row)
+            self._session.flush()
+            for year, amount in p.premiums:
+                self._session.add(
+                    BonusPremiumRow(product_id=product_row.id, year=year, amount=amount)
+                )
+        self._session.commit()
+        saved = self.bonus_config(config.account_id)
+        assert saved is not None
+        return saved
+
+    def delete_bonus_config(self, account_id: int) -> bool:
+        row = self._session.get(BonusTermsRow, account_id)
+        if row is None:
+            return False
+        self._delete_bonus_children(account_id)
+        self._session.delete(row)
+        self._session.commit()
+        return True
+
+    def _delete_bonus_children(self, account_id: int) -> None:
+        """Products (with their premium schedules) and bundle tiers of a loan."""
+        product_ids = select(BonusProductRow.id).where(
+            BonusProductRow.loan_account_id == account_id
+        )
+        self._session.execute(
+            delete(BonusPremiumRow).where(BonusPremiumRow.product_id.in_(product_ids))
+        )
+        self._session.execute(
+            delete(BonusProductRow).where(BonusProductRow.loan_account_id == account_id)
+        )
+        self._session.execute(
+            delete(BonusBundleTierRow).where(BonusBundleTierRow.loan_account_id == account_id)
+        )

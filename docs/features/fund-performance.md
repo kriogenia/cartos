@@ -1,10 +1,10 @@
 # Feature: Fund performance (M3)
 
-Monthly, quarterly and yearly tables and summary metrics for market-valued funds (MiCartera Moderada, Vanguard). Treasury positions are excluded (`CARTOS_TREASURY_ACCOUNTS`, default `Banco de España`; M4).
+Weekly, monthly, quarterly and yearly tables and summary metrics for market-valued funds (MiCartera Moderada, Vanguard). Treasury positions are excluded (`CARTOS_TREASURY_ACCOUNTS`, default `Banco de España`; M4).
 
 ## API
 - `GET /funds`: summaries of every fund, largest first.
-- `GET /funds/{id}/performance?period=month|quarter|year`: rows oldest first plus the summary. `id=0` is **All funds**: every fund pooled into one series (a transfer between two funds is neither a contribution nor a withdrawal); the page offers it when there are two or more funds. 404 for unknown ids and treasury accounts, 422 for a bad period.
+- `GET /funds/{id}/performance?period=week|month|quarter|year`: rows oldest first plus the summary. `id=0` is **All funds**: every fund pooled into one series (a transfer between two funds is neither a contribution nor a withdrawal); the page offers it when there are two or more funds. 404 for unknown ids and treasury accounts, 422 for a bad period.
 Money is rounded to cents and ratios to 6 decimals at the API boundary; the domain keeps exact `Decimal`s.
 
 ## Definitions (`domain/funds.py`)
@@ -13,12 +13,13 @@ Money is rounded to cents and ratios to 6 decimals at the API boundary; the doma
 - **Market gain** = value - (contributions + saveback). **Investor gain** = value - contributions. Returns divide each by what was put in.
 - **Monthly return** = Modified Dietz: change in market gain / (previous value + deposits and saveback weighted by the days they were invested; a partial month is measured over the elapsed days). This deliberately differs from the sheet (change / previous value), which overstates returns when deposits are large next to the balance (ADR-0006, `docs/plan/09-methodology-review.md`). In the first month it is market gain / money in. The sheet shows 0 for the first month's "variation"; the app shows the gain itself.
 - **Quarter and year rows**: flows add up, state is the last month's, return chains the monthly returns (time-weighted). **YTD** gain/return reset in January.
+- **Week rows**: ISO weeks (Monday to Sunday, labelled `2026-W49`), built straight from the transactions like months (weeks do not fit inside months, so they are not rolled up): Modified Dietz over the week's days (a partial week over the elapsed days), YTD restarting with ISO week 1 (a week spanning New Year belongs to the year of its Thursday). A week is only as fine as the valuations: one without an `Unrealized Gain/Loss` entry shows deposits but no market move. The author records valuations most days, so weekly returns are meaningful; with monthly valuations they would show one jump a month. `months` is 0 on week rows; the summary stays monthly.
 - **Summary**: TWR (chained since the first month); annualised TWR and XIRR on own contributions (12+ months, since annualising less is misleading); volatility (annualised, 6+ months); max drawdown; annual fee rate = fees per year / average month-end value (12+ months); average monthly contribution.
 - The current month is flagged `partial` ("so far") until its last day.
 - Category and label names come from settings (`CARTOS_CATEGORY_*`). The `own-contribution` label is not needed by these metrics (all transfers in count as contributions); it is kept for broker bonuses that arrive as transfers.
 
 ## Web
-`#/funds`: fund selector, Monthly/Quarterly/Yearly toggle, summary cards and a newest-first table (Saveback and Fees columns appear only when a fund has them). Negative numbers carry a minus sign as well as colour.
+`#/funds`: fund selector, Weekly/Monthly/Quarterly/Yearly toggle (monthly by default; week rows also show the Monday they start on), summary cards and a newest-first table (Saveback and Fees columns appear only when a fund has them). Negative numbers carry a minus sign as well as colour.
 
 ## Verification
 - Unit tests use synthetic numbers computed by hand (`api/tests/domain/test_funds.py`); nothing from the real sheet is in the repo.

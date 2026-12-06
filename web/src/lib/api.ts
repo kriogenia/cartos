@@ -43,7 +43,15 @@ export type PlanYield = components['schemas']['YieldRowOut'];
 export type CashTermsRow = components['schemas']['CashTermsOut'];
 export type CashTermsInput = components['schemas']['CashTermsIn'];
 export type AllocationPlanInput = components['schemas']['AllocationPlanIn'];
-export type Period = 'month' | 'quarter' | 'year';
+export type Period = 'week' | 'month' | 'quarter' | 'year';
+export type BonusLoanChoice = components['schemas']['BonusLoanChoiceOut'];
+export type MortgageBonus = components['schemas']['MortgageBonusOut'];
+export type BonusProduct = components['schemas']['BonusProductOut'];
+export type BonusOutcome = components['schemas']['BonusOutcomeOut'];
+export type BonusConfigInput = components['schemas']['BonusConfigIn'];
+export type BonusProductInput = components['schemas']['BonusProductIn'];
+export type BonusTermsInput = components['schemas']['BonusTermsIn'];
+export type InsuranceSuggestion = components['schemas']['InsuranceSuggestionOut'];
 
 type Fetch = typeof fetch;
 
@@ -164,5 +172,32 @@ export const updateAllocationPlan = (
 
 export async function deleteAllocationPlan(id: number, fetchFn: Fetch = fetch): Promise<void> {
   const response = await fetchFn(`${API_URL}/planning/plans/${id}`, { method: 'DELETE' });
+  if (!response.ok) throw new Error(`API responded ${response.status}`);
+}
+
+export const getBonusLoans = (fetchFn: Fetch = fetch) =>
+  request<BonusLoanChoice[]>('/mortgage-bonus', fetchFn);
+
+/** The bonus report; ``selected`` tries a choice of product ids without saving it. */
+export function getMortgageBonus(
+  accountId: number,
+  selected: number[] | null = null,
+  fetchFn: Fetch = fetch,
+): Promise<MortgageBonus> {
+  const query = selected === null ? '' : `?selected=${selected.join(',')}`;
+  return request<MortgageBonus>(`/mortgage-bonus/${accountId}${query}`, fetchFn);
+}
+
+export const putMortgageBonus = (
+  accountId: number,
+  config: BonusConfigInput,
+  fetchFn: Fetch = fetch,
+) => send<MortgageBonus>('PUT', `/mortgage-bonus/${accountId}`, config, fetchFn);
+
+export async function deleteMortgageBonus(
+  accountId: number,
+  fetchFn: Fetch = fetch,
+): Promise<void> {
+  const response = await fetchFn(`${API_URL}/mortgage-bonus/${accountId}`, { method: 'DELETE' });
   if (!response.ok) throw new Error(`API responded ${response.status}`);
 }

@@ -434,7 +434,10 @@
               <tr>
                 <th scope="col">Month</th>
                 {#each detail.steps as s, i (i)}
-                  <th scope="col" class="num">{stepLabel(s)}</th>
+                  <th scope="col" class="num">
+                    {stepLabel(s)}
+                    {#if s.note}<span class="step-note-text">{s.note}</span>{/if}
+                  </th>
                 {/each}
                 <th scope="col" class="num">Set aside</th>
                 <th scope="col" class="num">Cash interest</th>

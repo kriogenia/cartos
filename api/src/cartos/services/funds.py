@@ -13,6 +13,7 @@ from cartos.domain.funds import (
     monthly_series,
     reference_date,
     summarize,
+    weekly_series,
 )
 from cartos.domain.ledger import Account, AccountGroup, AccountKind, Ledger
 from cartos.domain.periods import Period
@@ -87,8 +88,13 @@ def fund_performance(
     if today is None:
         raise UnknownFundError(f"no fund with id {fund_id}")
     months = monthly_series(ledger, ids, classifier, as_of=today)
+    # The summary (volatility, XIRR, fee rate, ...) is always defined on months.
+    if period is Period.WEEK:
+        rows = tuple(weekly_series(ledger, ids, classifier, as_of=today))
+    else:
+        rows = tuple(aggregate(months, period))
     return FundPerformance(
         summary=summarize(ledger, account, months, as_of=today, account_ids=ids),
         period=period,
-        rows=tuple(aggregate(months, period)),
+        rows=rows,
     )

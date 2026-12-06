@@ -503,3 +503,25 @@ def test_inflow_and_backup_validation(tmp_path: Path) -> None:
     for step_body in bad:
         response = w.client.post("/planning/plans", json={"name": "x", "steps": [step_body]})
         assert response.status_code == 422, step_body
+
+
+def test_steps_keep_a_note_that_does_not_change_the_result(tmp_path: Path) -> None:
+    w = make_world(tmp_path)
+    prepare(w)
+    i = w.ids
+    plain = w.plan("Plain", step("min_balance", i["b"], "1000"), step("rest", i["fund"]))
+    assert plain.status_code == 201
+    noted = w.plan(
+        "Noted",
+        {**step("min_balance", i["b"], "1000"), "note": "  Emergency fund: 6 months  "},
+        {**step("rest", i["fund"]), "note": "   "},
+    )
+    assert noted.status_code == 201
+    assert [s["note"] for s in noted.json()["steps"]] == ["Emergency fund: 6 months", None]
+
+    by_name = {p["name"]: p for p in w.planning()["plans"]}
+    assert [s["note"] for s in by_name["Noted"]["steps"]] == ["Emergency fund: 6 months", None]
+    assert by_name["Noted"]["months"] == by_name["Plain"]["months"]
+
+    too_long = w.plan("Long", {**step("rest", i["fund"]), "note": "x" * 201})
+    assert too_long.status_code == 422

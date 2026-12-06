@@ -1,6 +1,7 @@
 <script lang="ts">
   import FundsPage from './lib/FundsPage.svelte';
   import LoansPage from './lib/LoansPage.svelte';
+  import MortgagePage from './lib/MortgagePage.svelte';
   import OverviewPage from './lib/OverviewPage.svelte';
   import PlanPage from './lib/PlanPage.svelte';
   import ProjectionsPage from './lib/ProjectionsPage.svelte';
@@ -12,6 +13,7 @@
     { hash: '#/treasury', label: 'Treasury' },
     { hash: '#/projections', label: 'Projections' },
     { hash: '#/loans', label: 'Loans' },
+    { hash: '#/mortgage', label: 'Mortgage bonus' },
     { hash: '#/plan', label: 'Plan' },
   ];
 
@@ -43,6 +45,8 @@
     <ProjectionsPage />
   {:else if current === '#/loans'}
     <LoansPage />
+  {:else if current === '#/mortgage'}
+    <MortgagePage />
   {:else if current === '#/plan'}
     <PlanPage />
   {:else}

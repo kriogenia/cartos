@@ -12,6 +12,7 @@
     allowedOptions,
     canHaveBonus,
     kindInfo,
+    MAX_NOTE_LENGTH,
     moveStep,
     STEP_KINDS,
     toDraft,
@@ -63,6 +64,7 @@
       sourceId: null,
       start: '',
       backupId: null,
+      note: '',
       amount: '',
       bonus: '',
     });
@@ -92,6 +94,7 @@
               sourceId: null,
               start: '',
               backupId: null,
+              note: '',
             } as StepDraft,
           ]
         : []),
@@ -105,6 +108,7 @@
               sourceId: null,
               start: '',
               backupId: null,
+              note: '',
             } as StepDraft,
           ]
         : []),
@@ -118,6 +122,7 @@
               sourceId: null,
               start: '',
               backupId: null,
+              note: '',
             } as StepDraft,
           ]
         : []),
@@ -235,6 +240,13 @@
                   <option value={k.value}>{k.label}</option>
                 {/each}
               </select>
+              <input
+                class="step-note"
+                aria-label="Step {i + 1} note"
+                placeholder="Note (optional)"
+                maxlength={MAX_NOTE_LENGTH}
+                bind:value={draft.note}
+              />
             </td>
             <td>
               {#if draft.kind === 'transfer'}

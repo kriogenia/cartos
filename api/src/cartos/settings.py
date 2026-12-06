@@ -34,6 +34,7 @@ class Settings(BaseSettings):
     category_investment_return: str = "Investment Return"
     category_mortgage_interest: str = "Mortgage"
     category_tax: str = "Taxes"
+    category_insurance: str = "Insurance"
     label_own_contribution: str = "own-contribution"
 
     def classification_rules(self) -> ClassificationRules:
@@ -45,6 +46,7 @@ class Settings(BaseSettings):
             investment_return=self.category_investment_return,
             mortgage_interest=self.category_mortgage_interest,
             tax=self.category_tax,
+            insurance=self.category_insurance,
             own_contribution_label=self.label_own_contribution,
         )
 

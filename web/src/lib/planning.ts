@@ -84,7 +84,11 @@ export interface StepDraft {
   amount: string;
   /** Extra money a fixed step earns each month it is fully funded (e.g. a saveback). */
   bonus: string;
+  /** Your own words about the step; not used by the simulation. */
+  note: string;
 }
+
+export const MAX_NOTE_LENGTH = 200;
 
 export const toDraft = (step: {
   kind: string;
@@ -94,6 +98,7 @@ export const toDraft = (step: {
   source_id?: number | null;
   start?: string | null;
   backup_id?: number | null;
+  note?: string | null;
 }) =>
   ({
     kind: step.kind as StepKind,
@@ -103,6 +108,7 @@ export const toDraft = (step: {
     backupId: step.backup_id ?? null,
     amount: step.amount ?? '',
     bonus: step.bonus ?? '',
+    note: step.note ?? '',
   }) satisfies StepDraft;
 
 /** Only a fixed monthly amount into cash or a fund can earn a bonus. */
@@ -151,6 +157,11 @@ export function toInputs(
       }
       step.bonus = bonusText;
     }
+    const note = d.note.trim();
+    if (note.length > MAX_NOTE_LENGTH) {
+      return { error: `Step ${i + 1}: keep the note under ${MAX_NOTE_LENGTH} characters.` };
+    }
+    if (note !== '') step.note = note;
     steps.push(step);
   }
   return { steps };

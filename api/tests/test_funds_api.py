@@ -81,6 +81,26 @@ def test_quarterly_rows_roll_months_up(tmp_path: Path) -> None:
     assert rows[0]["period_return"] == "0.082739"  # 1.05 * 1.031180 - 1
 
 
+def test_weekly_rows_are_iso_weeks_built_from_the_transactions(tmp_path: Path) -> None:
+    client, fund, _ = make_client(tmp_path)
+    body = client.get(f"/funds/{fund}/performance", params={"period": "week"}).json()
+    rows = {r["label"]: r for r in body["rows"]}
+    # First deposit Monday 2026-01-05 (W02); last transaction Saturday 2026-02-28 (W09).
+    assert list(rows) == [f"2026-W{w:02d}" for w in range(2, 10)]
+    assert rows["2026-W02"]["period_start"] == "2026-01-05"
+    assert rows["2026-W05"]["period_return"] == "0.050000"  # +5 on 100
+    # Thursday deposit of 102 invested 4 of 7 days; no market move that week.
+    assert rows["2026-W06"]["contributions"] == "100.00" and rows["2026-W06"]["saveback"] == "2.00"
+    assert rows["2026-W06"]["period_return"] == "0.000000"
+    assert rows["2026-W08"]["period_return"] == "-0.004831"  # fee -1 on 207
+    last = rows["2026-W09"]
+    assert last["partial"] is True and last["months"] == 0
+    assert (last["value"], last["period_return"]) == ("213.00", "0.033981")  # +7 on 206
+    assert last["ytd_gain"] == "11.00"
+    # The summary stays monthly.
+    assert body["summary"]["months"] == 2
+
+
 def test_unknown_or_treasury_fund_is_404(tmp_path: Path) -> None:
     client, _, treasury = make_client(tmp_path)
     assert client.get(f"/funds/{treasury}/performance").status_code == 404
@@ -89,7 +109,7 @@ def test_unknown_or_treasury_fund_is_404(tmp_path: Path) -> None:
 
 def test_bad_period_is_422(tmp_path: Path) -> None:
     client, fund, _ = make_client(tmp_path)
-    assert client.get(f"/funds/{fund}/performance", params={"period": "week"}).status_code == 422
+    assert client.get(f"/funds/{fund}/performance", params={"period": "day"}).status_code == 422
 
 
 def test_all_funds_pools_every_fund_and_ignores_transfers_between_them(tmp_path: Path) -> None:

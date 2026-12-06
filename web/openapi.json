@@ -44,6 +44,29 @@
         "title": "AccountBalanceOut",
         "type": "object"
       },
+      "AccountChoiceOut": {
+        "properties": {
+          "balance": {
+            "title": "Balance",
+            "type": "string"
+          },
+          "id": {
+            "title": "Id",
+            "type": "integer"
+          },
+          "name": {
+            "title": "Name",
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "name",
+          "balance"
+        ],
+        "title": "AccountChoiceOut",
+        "type": "object"
+      },
       "AccountOptionOut": {
         "properties": {
           "balance": {
@@ -269,6 +292,643 @@
         "title": "BandOut",
         "type": "object"
       },
+      "BonusConfigIn": {
+        "properties": {
+          "products": {
+            "items": {
+              "$ref": "#/components/schemas/BonusProductIn"
+            },
+            "maxItems": 15,
+            "title": "Products",
+            "type": "array"
+          },
+          "terms": {
+            "$ref": "#/components/schemas/BonusTermsIn"
+          }
+        },
+        "required": [
+          "terms",
+          "products"
+        ],
+        "title": "BonusConfigIn",
+        "type": "object"
+      },
+      "BonusLoanChoiceOut": {
+        "properties": {
+          "account_id": {
+            "title": "Account Id",
+            "type": "integer"
+          },
+          "configured": {
+            "title": "Configured",
+            "type": "boolean"
+          },
+          "kind": {
+            "title": "Kind",
+            "type": "string"
+          },
+          "name": {
+            "title": "Name",
+            "type": "string"
+          }
+        },
+        "required": [
+          "account_id",
+          "name",
+          "kind",
+          "configured"
+        ],
+        "title": "BonusLoanChoiceOut",
+        "type": "object"
+      },
+      "BonusLoanOut": {
+        "properties": {
+          "balance": {
+            "title": "Balance",
+            "type": "string"
+          },
+          "current_payment": {
+            "title": "Current Payment",
+            "type": "string"
+          },
+          "current_rate": {
+            "title": "Current Rate",
+            "type": "string"
+          },
+          "next_payment": {
+            "format": "date",
+            "title": "Next Payment",
+            "type": "string"
+          },
+          "payments_left": {
+            "title": "Payments Left",
+            "type": "integer"
+          },
+          "payoff_date": {
+            "anyOf": [
+              {
+                "format": "date",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Payoff Date"
+          }
+        },
+        "required": [
+          "balance",
+          "current_rate",
+          "current_payment",
+          "next_payment",
+          "payments_left",
+          "payoff_date"
+        ],
+        "title": "BonusLoanOut",
+        "type": "object"
+      },
+      "BonusOutcomeOut": {
+        "properties": {
+          "discount_to_end": {
+            "title": "Discount To End",
+            "type": "string"
+          },
+          "first_year_interest": {
+            "title": "First Year Interest",
+            "type": "string"
+          },
+          "first_year_products": {
+            "title": "First Year Products",
+            "type": "string"
+          },
+          "first_year_total": {
+            "title": "First Year Total",
+            "type": "string"
+          },
+          "interest_to_end": {
+            "title": "Interest To End",
+            "type": "string"
+          },
+          "kept": {
+            "items": {
+              "type": "integer"
+            },
+            "title": "Kept",
+            "type": "array"
+          },
+          "monthly_total": {
+            "title": "Monthly Total",
+            "type": "string"
+          },
+          "payment": {
+            "title": "Payment",
+            "type": "string"
+          },
+          "payoff_date": {
+            "anyOf": [
+              {
+                "format": "date",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Payoff Date"
+          },
+          "points": {
+            "title": "Points",
+            "type": "string"
+          },
+          "products_monthly": {
+            "title": "Products Monthly",
+            "type": "string"
+          },
+          "products_to_end": {
+            "title": "Products To End",
+            "type": "string"
+          },
+          "rate": {
+            "title": "Rate",
+            "type": "string"
+          },
+          "total_to_end": {
+            "title": "Total To End",
+            "type": "string"
+          }
+        },
+        "required": [
+          "kept",
+          "points",
+          "rate",
+          "payment",
+          "products_monthly",
+          "monthly_total",
+          "interest_to_end",
+          "products_to_end",
+          "discount_to_end",
+          "total_to_end",
+          "first_year_interest",
+          "first_year_products",
+          "first_year_total",
+          "payoff_date"
+        ],
+        "title": "BonusOutcomeOut",
+        "type": "object"
+      },
+      "BonusProductIn": {
+        "properties": {
+          "account_id": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Account Id"
+          },
+          "always": {
+            "default": false,
+            "title": "Always",
+            "type": "boolean"
+          },
+          "annual_cost": {
+            "anyOf": [
+              {
+                "maximum": 1000000.0,
+                "minimum": 0.0,
+                "type": "number"
+              },
+              {
+                "type": "string"
+              }
+            ],
+            "default": "0",
+            "title": "Annual Cost"
+          },
+          "bundled": {
+            "default": false,
+            "title": "Bundled",
+            "type": "boolean"
+          },
+          "cost_if_dropped": {
+            "anyOf": [
+              {
+                "maximum": 1000000.0,
+                "minimum": 0.0,
+                "type": "number"
+              },
+              {
+                "type": "string"
+              }
+            ],
+            "default": "0",
+            "title": "Cost If Dropped"
+          },
+          "group": {
+            "enum": [
+              "income",
+              "insurance",
+              "investment"
+            ],
+            "title": "Group",
+            "type": "string"
+          },
+          "min_balance": {
+            "anyOf": [
+              {
+                "maximum": 100000000.0,
+                "minimum": 0.0,
+                "type": "number"
+              },
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Min Balance"
+          },
+          "min_premium": {
+            "anyOf": [
+              {
+                "maximum": 1000000.0,
+                "minimum": 0.0,
+                "type": "number"
+              },
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Min Premium"
+          },
+          "name": {
+            "maxLength": 80,
+            "minLength": 1,
+            "title": "Name",
+            "type": "string"
+          },
+          "points": {
+            "anyOf": [
+              {
+                "maximum": 0.05,
+                "minimum": 0.0,
+                "type": "number"
+              },
+              {
+                "type": "string"
+              }
+            ],
+            "title": "Points"
+          },
+          "premiums": {
+            "items": {
+              "$ref": "#/components/schemas/PremiumIn-Input"
+            },
+            "maxItems": 80,
+            "title": "Premiums",
+            "type": "array"
+          },
+          "renewal_date": {
+            "anyOf": [
+              {
+                "format": "date",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Renewal Date"
+          },
+          "selected": {
+            "default": true,
+            "title": "Selected",
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "name",
+          "group",
+          "points"
+        ],
+        "title": "BonusProductIn",
+        "type": "object"
+      },
+      "BonusProductOut": {
+        "properties": {
+          "account_id": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Account Id"
+          },
+          "always": {
+            "default": false,
+            "title": "Always",
+            "type": "boolean"
+          },
+          "annual_cost": {
+            "default": "0",
+            "title": "Annual Cost",
+            "type": "string"
+          },
+          "bundled": {
+            "default": false,
+            "title": "Bundled",
+            "type": "boolean"
+          },
+          "cost_if_dropped": {
+            "default": "0",
+            "title": "Cost If Dropped",
+            "type": "string"
+          },
+          "eligible": {
+            "title": "Eligible",
+            "type": "boolean"
+          },
+          "group": {
+            "enum": [
+              "income",
+              "insurance",
+              "investment"
+            ],
+            "title": "Group",
+            "type": "string"
+          },
+          "id": {
+            "title": "Id",
+            "type": "integer"
+          },
+          "min_balance": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Min Balance"
+          },
+          "min_premium": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Min Premium"
+          },
+          "name": {
+            "maxLength": 80,
+            "minLength": 1,
+            "title": "Name",
+            "type": "string"
+          },
+          "points": {
+            "title": "Points",
+            "type": "string"
+          },
+          "premiums": {
+            "items": {
+              "$ref": "#/components/schemas/PremiumIn-Output"
+            },
+            "maxItems": 80,
+            "title": "Premiums",
+            "type": "array"
+          },
+          "renewal_date": {
+            "anyOf": [
+              {
+                "format": "date",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Renewal Date"
+          },
+          "selected": {
+            "default": true,
+            "title": "Selected",
+            "type": "boolean"
+          },
+          "value": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/ProductValueOut"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          }
+        },
+        "required": [
+          "name",
+          "group",
+          "points",
+          "id",
+          "eligible",
+          "value"
+        ],
+        "title": "BonusProductOut",
+        "type": "object"
+      },
+      "BonusTermsIn": {
+        "description": "From the loan contract. Rates and points are fractions: 0.032 is 3.20%, 0.002 is 0.20.",
+        "properties": {
+          "base_rate": {
+            "anyOf": [
+              {
+                "maximum": 0.3,
+                "minimum": 0.0,
+                "type": "number"
+              },
+              {
+                "type": "string"
+              }
+            ],
+            "title": "Base Rate"
+          },
+          "bonus_from": {
+            "format": "date",
+            "title": "Bonus From",
+            "type": "string"
+          },
+          "bundle_min_policies": {
+            "default": 2,
+            "maximum": 20.0,
+            "minimum": 1.0,
+            "title": "Bundle Min Policies",
+            "type": "integer"
+          },
+          "bundle_tiers": {
+            "items": {
+              "$ref": "#/components/schemas/BundleTierIn-Input"
+            },
+            "maxItems": 20,
+            "title": "Bundle Tiers",
+            "type": "array"
+          },
+          "income_cap": {
+            "anyOf": [
+              {
+                "maximum": 0.05,
+                "minimum": 0.0,
+                "type": "number"
+              },
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Income Cap"
+          },
+          "insurance_cap": {
+            "anyOf": [
+              {
+                "maximum": 0.05,
+                "minimum": 0.0,
+                "type": "number"
+              },
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Insurance Cap"
+          },
+          "investment_cap": {
+            "anyOf": [
+              {
+                "maximum": 0.05,
+                "minimum": 0.0,
+                "type": "number"
+              },
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Investment Cap"
+          },
+          "total_cap": {
+            "anyOf": [
+              {
+                "maximum": 0.05,
+                "minimum": 0.0,
+                "type": "number"
+              },
+              {
+                "type": "string"
+              }
+            ],
+            "title": "Total Cap"
+          }
+        },
+        "required": [
+          "base_rate",
+          "bonus_from",
+          "total_cap"
+        ],
+        "title": "BonusTermsIn",
+        "type": "object"
+      },
+      "BonusTermsOut": {
+        "properties": {
+          "base_rate": {
+            "title": "Base Rate",
+            "type": "string"
+          },
+          "bonus_from": {
+            "format": "date",
+            "title": "Bonus From",
+            "type": "string"
+          },
+          "bundle_min_policies": {
+            "default": 2,
+            "maximum": 20.0,
+            "minimum": 1.0,
+            "title": "Bundle Min Policies",
+            "type": "integer"
+          },
+          "bundle_tiers": {
+            "items": {
+              "$ref": "#/components/schemas/BundleTierIn-Output"
+            },
+            "maxItems": 20,
+            "title": "Bundle Tiers",
+            "type": "array"
+          },
+          "income_cap": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Income Cap"
+          },
+          "insurance_cap": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Insurance Cap"
+          },
+          "investment_cap": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Investment Cap"
+          },
+          "total_cap": {
+            "title": "Total Cap",
+            "type": "string"
+          }
+        },
+        "required": [
+          "base_rate",
+          "bonus_from",
+          "total_cap"
+        ],
+        "title": "BonusTermsOut",
+        "type": "object"
+      },
       "BreakEvenOut": {
         "properties": {
           "first_unprofitable": {
@@ -311,6 +971,60 @@
           "yearly"
         ],
         "title": "BreakEvenOut",
+        "type": "object"
+      },
+      "BundleTierIn-Input": {
+        "properties": {
+          "discount": {
+            "anyOf": [
+              {
+                "maximum": 1.0,
+                "minimum": 0.0,
+                "type": "number"
+              },
+              {
+                "type": "string"
+              }
+            ],
+            "title": "Discount"
+          },
+          "from_total": {
+            "anyOf": [
+              {
+                "maximum": 10000000.0,
+                "minimum": 0.0,
+                "type": "number"
+              },
+              {
+                "type": "string"
+              }
+            ],
+            "title": "From Total"
+          }
+        },
+        "required": [
+          "from_total",
+          "discount"
+        ],
+        "title": "BundleTierIn",
+        "type": "object"
+      },
+      "BundleTierIn-Output": {
+        "properties": {
+          "discount": {
+            "title": "Discount",
+            "type": "string"
+          },
+          "from_total": {
+            "title": "From Total",
+            "type": "string"
+          }
+        },
+        "required": [
+          "from_total",
+          "discount"
+        ],
+        "title": "BundleTierIn",
         "type": "object"
       },
       "CashTermsIn": {
@@ -881,6 +1595,35 @@
         "title": "ImportSummaryOut",
         "type": "object"
       },
+      "InsuranceSuggestionOut": {
+        "properties": {
+          "last_amount": {
+            "title": "Last Amount",
+            "type": "string"
+          },
+          "last_date": {
+            "format": "date",
+            "title": "Last Date",
+            "type": "string"
+          },
+          "name": {
+            "title": "Name",
+            "type": "string"
+          },
+          "payments": {
+            "title": "Payments",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "name",
+          "last_amount",
+          "last_date",
+          "payments"
+        ],
+        "title": "InsuranceSuggestionOut",
+        "type": "object"
+      },
       "KindTotalOut": {
         "properties": {
           "kind": {
@@ -1391,6 +2134,122 @@
         "title": "MonthOut",
         "type": "object"
       },
+      "MortgageBonusOut": {
+        "properties": {
+          "account_id": {
+            "title": "Account Id",
+            "type": "integer"
+          },
+          "accounts": {
+            "items": {
+              "$ref": "#/components/schemas/AccountChoiceOut"
+            },
+            "title": "Accounts",
+            "type": "array"
+          },
+          "cheapest": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/BonusOutcomeOut"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "everything": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/BonusOutcomeOut"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "loan": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/BonusLoanOut"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "minimum": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/BonusOutcomeOut"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "name": {
+            "title": "Name",
+            "type": "string"
+          },
+          "products": {
+            "items": {
+              "$ref": "#/components/schemas/BonusProductOut"
+            },
+            "title": "Products",
+            "type": "array"
+          },
+          "selection": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/BonusOutcomeOut"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "suggestions": {
+            "items": {
+              "$ref": "#/components/schemas/InsuranceSuggestionOut"
+            },
+            "title": "Suggestions",
+            "type": "array"
+          },
+          "terms": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/BonusTermsOut"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "warnings": {
+            "items": {
+              "type": "string"
+            },
+            "title": "Warnings",
+            "type": "array"
+          }
+        },
+        "required": [
+          "account_id",
+          "name",
+          "loan",
+          "terms",
+          "products",
+          "selection",
+          "everything",
+          "minimum",
+          "cheapest",
+          "suggestions",
+          "accounts",
+          "warnings"
+        ],
+        "title": "MortgageBonusOut",
+        "type": "object"
+      },
       "NetWorthPointOut": {
         "properties": {
           "assets": {
@@ -1542,6 +2401,7 @@
       },
       "Period": {
         "enum": [
+          "week",
           "month",
           "quarter",
           "year"
@@ -2360,6 +3220,55 @@
         "title": "PositionOut",
         "type": "object"
       },
+      "PremiumIn-Input": {
+        "properties": {
+          "amount": {
+            "anyOf": [
+              {
+                "maximum": 1000000.0,
+                "minimum": 0.0,
+                "type": "number"
+              },
+              {
+                "type": "string"
+              }
+            ],
+            "title": "Amount"
+          },
+          "year": {
+            "maximum": 2200.0,
+            "minimum": 1900.0,
+            "title": "Year",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "year",
+          "amount"
+        ],
+        "title": "PremiumIn",
+        "type": "object"
+      },
+      "PremiumIn-Output": {
+        "properties": {
+          "amount": {
+            "title": "Amount",
+            "type": "string"
+          },
+          "year": {
+            "maximum": 2200.0,
+            "minimum": 1900.0,
+            "title": "Year",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "year",
+          "amount"
+        ],
+        "title": "PremiumIn",
+        "type": "object"
+      },
       "PrepayOut": {
         "properties": {
           "advantage_of_investing": {
@@ -2391,6 +3300,29 @@
           "advantage_of_investing"
         ],
         "title": "PrepayOut",
+        "type": "object"
+      },
+      "ProductValueOut": {
+        "properties": {
+          "points_added": {
+            "title": "Points Added",
+            "type": "string"
+          },
+          "value_first_year": {
+            "title": "Value First Year",
+            "type": "string"
+          },
+          "value_to_end": {
+            "title": "Value To End",
+            "type": "string"
+          }
+        },
+        "required": [
+          "points_added",
+          "value_first_year",
+          "value_to_end"
+        ],
+        "title": "ProductValueOut",
         "type": "object"
       },
       "ProjectionSettingsIn": {
@@ -2677,6 +3609,18 @@
             "title": "Kind",
             "type": "string"
           },
+          "note": {
+            "anyOf": [
+              {
+                "maxLength": 200,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Note"
+          },
           "source_id": {
             "anyOf": [
               {
@@ -2765,6 +3709,17 @@
           "kind": {
             "title": "Kind",
             "type": "string"
+          },
+          "note": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Note"
           },
           "source_id": {
             "anyOf": [
@@ -3375,7 +4330,7 @@
     },
     "/funds/{fund_id}/performance": {
       "get": {
-        "description": "Monthly, quarterly or yearly rows (oldest first) plus the fund's totals.",
+        "description": "Weekly, monthly, quarterly or yearly rows (oldest first) plus the fund's totals.",
         "operationId": "performance_funds__fund_id__performance_get",
         "parameters": [
           {
@@ -3701,6 +4656,177 @@
         "summary": "Put Terms",
         "tags": [
           "loans"
+        ]
+      }
+    },
+    "/mortgage-bonus": {
+      "get": {
+        "description": "Mortgages and loans (mortgages first), and whether their bonus terms are entered.",
+        "operationId": "loans_mortgage_bonus_get",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "items": {
+                    "$ref": "#/components/schemas/BonusLoanChoiceOut"
+                  },
+                  "title": "Response Loans Mortgage Bonus Get",
+                  "type": "array"
+                }
+              }
+            },
+            "description": "Successful Response"
+          }
+        },
+        "summary": "Loans",
+        "tags": [
+          "mortgage-bonus"
+        ]
+      }
+    },
+    "/mortgage-bonus/{account_id}": {
+      "delete": {
+        "operationId": "delete_bonus_mortgage_bonus__account_id__delete",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "account_id",
+            "required": true,
+            "schema": {
+              "title": "Account Id",
+              "type": "integer"
+            }
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Delete Bonus",
+        "tags": [
+          "mortgage-bonus"
+        ]
+      },
+      "get": {
+        "description": "The cost of the loan for a choice of products, against keeping everything, keeping only\nwhat is always kept, and the cheapest combination; plus what each product is worth.",
+        "operationId": "get_bonus_mortgage_bonus__account_id__get",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "account_id",
+            "required": true,
+            "schema": {
+              "title": "Account Id",
+              "type": "integer"
+            }
+          },
+          {
+            "description": "Product ids to keep, comma-separated (default: the saved selection)",
+            "in": "query",
+            "name": "selected",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "description": "Product ids to keep, comma-separated (default: the saved selection)",
+              "title": "Selected"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/MortgageBonusOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Get Bonus",
+        "tags": [
+          "mortgage-bonus"
+        ]
+      },
+      "put": {
+        "description": "Save the bonus terms and the whole product list (it replaces the previous one).",
+        "operationId": "put_bonus_mortgage_bonus__account_id__put",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "account_id",
+            "required": true,
+            "schema": {
+              "title": "Account Id",
+              "type": "integer"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/BonusConfigIn"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/MortgageBonusOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Put Bonus",
+        "tags": [
+          "mortgage-bonus"
         ]
       }
     },

@@ -11,6 +11,7 @@ import {
   activePlan,
   nextMonth,
   stepLabel,
+  MAX_NOTE_LENGTH,
   toDraft,
   toInputs,
   type StepDraft,
@@ -77,6 +78,7 @@ describe('step editing', () => {
         sourceId: null,
         start: '',
         backupId: null,
+        note: '',
       },
       {
         kind: 'min_balance',
@@ -86,6 +88,7 @@ describe('step editing', () => {
         sourceId: null,
         start: '',
         backupId: null,
+        note: '',
       },
       {
         kind: 'loan',
@@ -95,6 +98,7 @@ describe('step editing', () => {
         sourceId: null,
         start: '',
         backupId: null,
+        note: '',
       },
       {
         kind: 'rest',
@@ -104,6 +108,7 @@ describe('step editing', () => {
         sourceId: null,
         start: '',
         backupId: null,
+        note: '',
       },
     ];
     expect(toInputs(drafts)).toEqual({
@@ -125,6 +130,7 @@ describe('step editing', () => {
       sourceId: null,
       start: '',
       backupId: null,
+      note: '',
     });
     expect(toInputs([fixed(2, '12,17')], OPTIONS)).toEqual({
       steps: [{ kind: 'fixed', account_id: 2, amount: '50', bonus: '12.17' }],
@@ -157,6 +163,7 @@ describe('step editing', () => {
       amount: '',
       bonus: '',
       backupId: null,
+      note: '',
       ...over,
     });
     expect(toInputs([move({})], OPTIONS)).toEqual({
@@ -200,6 +207,7 @@ describe('step editing', () => {
           sourceId: null,
           start: '',
           backupId: null,
+          note: '',
         },
       ]),
     ).toEqual({
@@ -214,6 +222,7 @@ describe('step editing', () => {
         sourceId: null,
         start: '',
         backupId: null,
+        note: '',
       },
     ]);
     expect('error' in noAmount && noAmount.error).toMatch(/Step 1: enter amount a month/);
@@ -226,6 +235,7 @@ describe('step editing', () => {
         sourceId: null,
         start: '',
         backupId: null,
+        note: '',
       },
     ]);
     expect('error' in negative).toBe(true);
@@ -241,11 +251,36 @@ describe('step editing', () => {
       sourceId: null,
       start: '',
       backupId: null,
+      note: '',
     });
     expect(toDraft({ kind: 'fixed', account_id: 2, amount: '50', bonus: '12.00' }).bonus).toBe(
       '12.00',
     );
     expect(toDraft({ kind: 'rest', account_id: 2, amount: null }).amount).toBe('');
+  });
+
+  it('keeps a trimmed note, drops a blank one and rejects a long one', () => {
+    const rest = (note: string): StepDraft => ({
+      kind: 'rest',
+      accountId: 2,
+      amount: '',
+      bonus: '',
+      sourceId: null,
+      start: '',
+      backupId: null,
+      note,
+    });
+    expect(toInputs([rest('  Index fund, long term '), rest('   ')])).toEqual({
+      steps: [
+        { kind: 'rest', account_id: 2, amount: null, note: 'Index fund, long term' },
+        { kind: 'rest', account_id: 2, amount: null },
+      ],
+    });
+    expect(toInputs([rest('x'.repeat(MAX_NOTE_LENGTH + 1))])).toEqual({
+      error: `Step 1: keep the note under ${MAX_NOTE_LENGTH} characters.`,
+    });
+    expect(toDraft({ kind: 'rest', account_id: 2, amount: null, note: 'Why' }).note).toBe('Why');
+    expect(toDraft({ kind: 'rest', account_id: 2, amount: null, note: null }).note).toBe('');
   });
 
   it('moves steps without mutating and ignores moves off the ends', () => {
@@ -392,6 +427,7 @@ describe('inflows and the plan you follow', () => {
     backupId: 1,
     amount: '2000',
     bonus: '',
+    note: '',
     ...over,
   });
 

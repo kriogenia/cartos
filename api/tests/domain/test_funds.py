@@ -10,6 +10,7 @@ from cartos.domain.funds import (
     monthly_series,
     reference_date,
     summarize,
+    weekly_series,
 )
 from cartos.domain.ledger import (
     Account,
@@ -19,7 +20,7 @@ from cartos.domain.ledger import (
     Transaction,
     TransactionKind,
 )
-from cartos.domain.periods import Period
+from cartos.domain.periods import Period, period_label, week_start
 
 BANK = Account(1, "Bank", AccountKind.BANK, AccountGroup.ASSET, "EUR", False)
 FUND = Account(2, "Fund", AccountKind.INVESTMENT, AccountGroup.ASSET, "EUR", False)
@@ -334,3 +335,73 @@ def test_summary_fee_rate_annualised_return_and_xirr() -> None:
 def test_summary_of_an_empty_fund() -> None:
     s = summarize(Ledger([BANK, FUND], []), FUND, [], as_of=date(2026, 1, 1))
     assert s.months == 0 and s.value == D(0) and s.twr is None and s.first_month is None
+
+
+# --- weeks ------------------------------------------------------------------------------------
+
+
+def test_weeks_are_iso_weeks() -> None:
+    assert week_start(date(2026, 12, 3)) == date(2026, 11, 30)  # Thursday -> Monday
+    assert week_start(date(2026, 11, 30)) == date(2026, 11, 30)
+    assert period_label(date(2026, 12, 28), Period.WEEK) == "2026-W53"  # 2026 has 53 weeks
+    assert period_label(date(2027, 1, 4), Period.WEEK) == "2027-W01"
+    assert period_label(date(2025, 12, 29), Period.WEEK) == "2026-W01"  # ISO year of Thursday
+
+
+def test_weekly_return_is_modified_dietz_over_the_week() -> None:
+    ledger = Ledger(
+        [BANK, FUND],
+        [
+            row("2026-11-30 09:00:00", TRF, "700"),  # Monday
+            row("2026-12-06 12:00:00", INC, "7", "Unrealized Gain"),  # Sunday: value 707
+            row("2026-12-10 09:00:00", TRF, "300"),  # Thursday, invested 4 of 7 days
+            row("2026-12-13 12:00:00", INC, "11", "Unrealized Gain"),  # value 1018
+        ],
+    )
+    first, second = weekly_series(ledger, 2, Classifier(), as_of=date(2026, 12, 13))
+    assert (first.label, second.label) == ("2026-W49", "2026-W50")
+    assert first.period_return == D(7) / D(700)
+    close(second.period_return, D(11) / (D(707) + D(300) * D(4) / D(7)))
+    close(second.growth_index, 100 * (1 + D(7) / D(700)) * (1 + D(11) / (D(707) + D(1200) / D(7))))
+    assert not second.partial and second.months == 0
+
+
+def test_partial_week_is_measured_over_elapsed_days() -> None:
+    ledger = Ledger(
+        [BANK, FUND],
+        [
+            row("2026-12-06 09:00:00", TRF, "1000"),  # Sunday of W49
+            row("2026-12-08 09:00:00", TRF, "100"),  # Tuesday, invested 2 of 3 days
+            row("2026-12-09 09:00:00", INC, "11", "Unrealized Gain"),  # Wednesday
+        ],
+    )
+    week = weekly_series(ledger, 2, Classifier(), as_of=date(2026, 12, 9))[-1]
+    assert week.partial
+    close(week.period_return, D(11) / (D(1000) + D(100) * D(2) / D(3)))
+
+
+def test_weeks_without_activity_carry_the_value_forward() -> None:
+    rows = weekly_series(vanguard_like(), 2, Classifier(), as_of=date(2026, 10, 31))
+    assert rows[0].label == "2026-W32"  # week of 2026-08-05
+    quiet = next(r for r in rows if r.period_start == date(2026, 8, 10))
+    # The -1 valuation only arrives on Aug 31, so the week of Aug 10 is still worth 60.
+    assert quiet.value == D(60) and quiet.period_return == D(0) and quiet.contributions == D(0)
+    assert rows[-1].value == D(190)
+    assert rows[-1].market_gain == series(vanguard_like())[-1].market_gain
+
+
+def test_weekly_ytd_restarts_with_the_first_iso_week() -> None:
+    ledger = Ledger(
+        [BANK, FUND],
+        [
+            row("2026-12-21 09:00:00", TRF, "100"),
+            row("2027-01-02 12:00:00", INC, "10", "Unrealized Gain"),  # still 2026-W53
+            row("2027-01-08 12:00:00", INC, "11", "Unrealized Gain"),  # 2027-W01
+        ],
+    )
+    rows = weekly_series(ledger, 2, Classifier(), as_of=date(2027, 1, 10))
+    w53, w01 = rows[-2], rows[-1]
+    assert (w53.label, w01.label) == ("2026-W53", "2027-W01")
+    assert w53.ytd_gain == D(10)
+    assert w01.ytd_gain == D(11)
+    close(w01.ytd_return, D(11) / D(110))

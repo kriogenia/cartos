@@ -32,4 +32,5 @@ Decisions: [`../decisions/`](../decisions/). Feature notes: `../features/` (crea
 | M6 Targets and projections | done (awaiting commit) |
 | M7 Loans | done (awaiting commit) |
 | M8 Allocation planner | done (awaiting commit); the reminders / due-soon view is still pending |
+| Mortgage bonus (backlog) | done (awaiting commit); insurance renewals and rising premiums pending |
 | M9 Drive sync and NAS | in progress: Drive source and app database backup done (awaiting commit); NAS doc, auth plan and PWA pending |

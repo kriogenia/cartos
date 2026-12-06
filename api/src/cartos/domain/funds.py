@@ -15,6 +15,10 @@ Conventions (docs/plan/05-metrics-and-projections.md):
   market gain / income, as in the spreadsheet.
 * **Period return** chains the monthly returns (time-weighted), so contributions do not
   inflate it.
+* **Weekly rows** (ISO weeks, Monday to Sunday) are built the same way as months, straight from
+  the transactions: Modified Dietz over the week's days, YTD restarting with the first ISO week.
+  They are only as fine as the valuations: a week without an ``Unrealized Gain/Loss`` entry
+  shows the deposits but no market move.
 """
 
 from __future__ import annotations
@@ -28,12 +32,13 @@ from cartos.domain.classification import Classifier, Role
 from cartos.domain.ledger import Account, Ledger, TransactionKind
 from cartos.domain.periods import (
     Period,
+    bucket_end,
+    bucket_start,
+    buckets_between,
     end_of_day,
-    month_end,
-    month_start,
-    months_between,
     period_label,
     period_start,
+    reporting_year,
 )
 from cartos.domain.rates import annualise, max_drawdown, volatility, xirr
 
@@ -44,13 +49,14 @@ INDEX_BASE = Decimal(100)
 
 @dataclass(frozen=True, slots=True)
 class PeriodRow:
-    """One month, quarter or year of a fund. State fields are as of the period's end."""
+    """One week, month, quarter or year of a fund. State fields are as of the period's end."""
 
     period_start: date
     label: str
     months: int
+    """Months in the period (0 for a week)."""
     partial: bool
-    """True when the period includes the current, unfinished month."""
+    """True when the period includes the current, unfinished week or month."""
     contributions: Decimal
     saveback: Decimal
     fees: Decimal
@@ -127,6 +133,28 @@ def monthly_series(
     (future) rows are ignored. The month containing ``as_of`` is partial unless ``as_of`` is
     its last day.
     """
+    return _series(ledger, account_id, classifier, as_of, Period.MONTH)
+
+
+def weekly_series(
+    ledger: Ledger,
+    account_id: int | Collection[int],
+    classifier: Classifier,
+    *,
+    as_of: date | None = None,
+) -> list[PeriodRow]:
+    """ISO-week rows (Monday to Sunday), built like ``monthly_series``. The week containing
+    ``as_of`` is partial unless ``as_of`` is a Sunday."""
+    return _series(ledger, account_id, classifier, as_of, Period.WEEK)
+
+
+def _series(
+    ledger: Ledger,
+    account_id: int | Collection[int],
+    classifier: Classifier,
+    as_of: date | None,
+    period: Period,
+) -> list[PeriodRow]:
     ids = {account_id} if isinstance(account_id, int) else set(account_id)
     rows = ledger.accounts_transactions(ids)
     as_of = as_of or reference_date(ledger)
@@ -137,25 +165,28 @@ def monthly_series(
     if not rows:
         return []
 
-    by_month: dict[date, list[int]] = {}
+    by_bucket: dict[date, list[int]] = {}
     for i, t in enumerate(rows):
-        by_month.setdefault(month_start(t.date.date()), []).append(i)
+        by_bucket.setdefault(bucket_start(t.date.date(), period), []).append(i)
 
     value = invested = income = prev_gain = prev_value = ZERO
     year_base_gain = ZERO
     chain_year = ONE
     growth = INDEX_BASE
+    year: int | None = None
+    current = bucket_start(as_of, period)
     series: list[PeriodRow] = []
 
-    for month in months_between(rows[0].date.date(), as_of):
+    for start in buckets_between(rows[0].date.date(), as_of, period):
+        end = bucket_end(start, period)
         contributions = saveback = fees = adjustments = delta = weighted_flows = ZERO
-        # Days over which this month's return is measured (a partial month ends at as_of).
-        span = as_of.day if month == month_start(as_of) else month_end(month).day
-        for i in by_month.get(month, ()):
+        # Days over which the return is measured (the current bucket ends at as_of).
+        span = ((as_of if start == current else end) - start).days + 1
+        for i in by_bucket.get(start, ()):
             t = rows[i]
             delta += t.amount
             role = classifier.role(t)
-            weight = Decimal(span - t.date.day + 1) / span
+            weight = Decimal(span - (t.date.date() - start).days) / span
             if t.kind in (TransactionKind.TRANSFER, TransactionKind.OPENING_BALANCE):
                 contributions += t.amount
                 weighted_flows += t.amount * weight
@@ -178,25 +209,26 @@ def monthly_series(
         investor_return = investor_gain / invested if invested > 0 else None
         capital = prev_value + weighted_flows
         if prev_value > 0 and capital > 0:
-            monthly_return: Decimal | None = gain_change / capital
+            bucket_return: Decimal | None = gain_change / capital
         elif prev_value > 0:
-            monthly_return = None
+            bucket_return = None
         else:
-            monthly_return = market_return
+            bucket_return = market_return
 
-        if month.month == 1:
+        if reporting_year(start, period) != year:
+            year = reporting_year(start, period)
             year_base_gain = prev_gain
             chain_year = ONE
-        if monthly_return is not None:
-            chain_year *= ONE + monthly_return
-            growth *= ONE + monthly_return
+        if bucket_return is not None:
+            chain_year *= ONE + bucket_return
+            growth *= ONE + bucket_return
 
         series.append(
             PeriodRow(
-                period_start=month,
-                label=period_label(month, Period.MONTH),
-                months=1,
-                partial=month == month_start(as_of) and as_of < month_end(month),
+                period_start=start,
+                label=period_label(start, period),
+                months=1 if period is Period.MONTH else 0,
+                partial=start == current and as_of < end,
                 contributions=contributions,
                 saveback=saveback,
                 fees=fees,
@@ -209,7 +241,7 @@ def monthly_series(
                 market_return=market_return,
                 investor_return=investor_return,
                 gain_change=gain_change,
-                period_return=monthly_return,
+                period_return=bucket_return,
                 ytd_gain=gain - year_base_gain,
                 ytd_return=chain_year - ONE,
                 growth_index=growth,
@@ -231,7 +263,9 @@ def chain(returns: Sequence[Decimal | None]) -> Decimal | None:
 
 
 def aggregate(months: Sequence[PeriodRow], period: Period) -> list[PeriodRow]:
-    """Roll monthly rows up into quarters or years (flows add up, state is the last month's)."""
+    """Roll monthly rows up into quarters or years (flows add up, state is the last month's).
+
+    Weeks do not fit inside months; build them with ``weekly_series`` instead."""
     if period is Period.MONTH:
         return list(months)
     groups: dict[date, list[PeriodRow]] = {}

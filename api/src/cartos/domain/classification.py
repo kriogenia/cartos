@@ -35,6 +35,8 @@ class ClassificationRules:
     investment_return: str = "Investment Return"
     mortgage_interest: str = "Mortgage"
     tax: str = "Taxes"
+    insurance: str = "Insurance"
+    """Insurance premiums (suggested as products on the mortgage bonus page)."""
     own_contribution_label: str = "own-contribution"
 
 

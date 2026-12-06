@@ -32,7 +32,7 @@ def performance(
     settings: Annotated[Settings, Depends(get_settings)],
     period: Annotated[Period, Query(description="Row granularity")] = Period.MONTH,
 ) -> FundPerformanceOut:
-    """Monthly, quarterly or yearly rows (oldest first) plus the fund's totals."""
+    """Weekly, monthly, quarterly or yearly rows (oldest first) plus the fund's totals."""
     try:
         result = fund_performance(ledger, fund_id, classifier, settings.treasury_accounts, period)
     except UnknownFundError as exc:

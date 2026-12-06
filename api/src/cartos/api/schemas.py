@@ -18,6 +18,14 @@ from cartos.domain.loans import (
     WhatIf,
 )
 from cartos.domain.money import to_cents, to_rate
+from cartos.domain.mortgage_bonus import (
+    BonusConfig,
+    BonusGroup,
+    BonusProduct,
+    BonusTerms,
+    BundleTier,
+    Outcome,
+)
 from cartos.domain.overview import Overview
 from cartos.domain.plans import (
     AccountPlan,
@@ -37,6 +45,7 @@ from cartos.domain.treasury import (
 from cartos.services.funds import FundPerformance
 from cartos.services.imports import ImportSummary
 from cartos.services.loans import LoanReport, ScheduleCheck
+from cartos.services.mortgage_bonus import MortgageBonusView
 from cartos.services.planning import AccountOption, PlanningReport, YieldRow
 from cartos.services.projections import (
     FundProjection,
@@ -842,6 +851,8 @@ class StepIn(BaseModel):
     money arrives."""
     backup_id: int | None = None
     """``transfer``/``inflow``: a cash account or fund for what a loan destination cannot take."""
+    note: str | None = Field(None, max_length=200)
+    """Your own note on the step (why, what it is for). Blank is stored as no note."""
 
     def to_domain(self) -> Step:
         return Step(
@@ -852,6 +863,7 @@ class StepIn(BaseModel):
             self.source_id,
             self.start,
             self.backup_id,
+            (self.note or "").strip() or None,
         )
 
 
@@ -874,6 +886,7 @@ class StepOut(BaseModel):
     start: date | None = None
     backup_id: int | None = None
     backup_name: str | None = None
+    note: str | None = None
 
 
 class PlanDefOut(BaseModel):
@@ -1093,6 +1106,7 @@ def _plan_result(
             start=s.start,
             backup_id=s.backup_id,
             backup_name=None if s.backup_id is None else names.get(s.backup_id, "unknown account"),
+            note=s.note,
         )
         for s in plan.steps
     ]
@@ -1205,3 +1219,307 @@ class PlanningOut(BaseModel):
             gains_tax_rate=r.gains_tax_rate,
             warnings=list(r.warnings),
         )
+
+
+# --- mortgage bonus ------------------------------------------------------------------------
+
+BonusGroupName = Literal["income", "insurance", "investment"]
+_POINTS = Field(ge=0, le=Decimal("0.05"))
+
+
+class BundleTierIn(BaseModel):
+    from_total: Decimal = Field(ge=0, le=10_000_000)
+    """Combined yearly premium (inclusive) from which this discount applies."""
+    discount: Decimal = Field(ge=0, le=1)
+    """A fraction: 0.03 is 3%."""
+
+
+class PremiumIn(BaseModel):
+    year: int = Field(ge=1900, le=2200)
+    """The year the policy year starts."""
+    amount: Decimal = Field(ge=0, le=1_000_000)
+
+
+class BonusTermsIn(BaseModel):
+    """From the loan contract. Rates and points are fractions: 0.032 is 3.20%, 0.002 is 0.20."""
+
+    base_rate: Decimal = Field(ge=0, le=Decimal("0.3"))
+    """Rate with no bonus at all."""
+    bonus_from: date
+    """Date of the first payment charged at the bonified rate."""
+    total_cap: Decimal = _POINTS
+    income_cap: Decimal | None = Field(None, ge=0, le=Decimal("0.05"))
+    insurance_cap: Decimal | None = Field(None, ge=0, le=Decimal("0.05"))
+    investment_cap: Decimal | None = Field(None, ge=0, le=Decimal("0.05"))
+    bundle_tiers: list[BundleTierIn] = Field(default_factory=list, max_length=20)
+    """Discount on the kept bundled products by their combined yearly premium."""
+    bundle_min_policies: int = Field(2, ge=1, le=20)
+
+
+class BonusProductIn(BaseModel):
+    name: str = Field(min_length=1, max_length=80)
+    group: BonusGroupName
+    points: Decimal = _POINTS
+    annual_cost: Decimal = Field(Decimal(0), ge=0, le=1_000_000)
+    """What it costs a year while kept."""
+    cost_if_dropped: Decimal = Field(Decimal(0), ge=0, le=1_000_000)
+    """What you would still pay a year without it (e.g. cover bought elsewhere)."""
+    always: bool = False
+    selected: bool = True
+    min_premium: Decimal | None = Field(None, ge=0, le=1_000_000)
+    """Earns points only if the yearly premium is above this."""
+    account_id: int | None = None
+    min_balance: Decimal | None = Field(None, ge=0, le=100_000_000)
+    """Earns points only while ``account_id`` holds at least this."""
+    bundled: bool = False
+    """Counts towards the bundle discount while kept."""
+    renewal_date: date | None = None
+    """When a policy year starts (month and day); needed for ``premiums``."""
+    premiums: list[PremiumIn] = Field(default_factory=list, max_length=80)
+    """Yearly premium by policy year, e.g. a life policy's price table."""
+
+    @model_validator(mode="after")
+    def _consistent(self) -> "BonusProductIn":
+        if self.min_balance is not None and self.account_id is None:
+            raise ValueError("a minimum balance needs the account it applies to")
+        if self.premiums and self.renewal_date is None:
+            raise ValueError("a premium schedule needs the renewal date")
+        years = [p.year for p in self.premiums]
+        if len(years) != len(set(years)):
+            raise ValueError("each policy year can appear only once in the premium schedule")
+        return self
+
+
+class BonusConfigIn(BaseModel):
+    terms: BonusTermsIn
+    products: list[BonusProductIn] = Field(max_length=15)
+
+    def to_domain(self, account_id: int) -> BonusConfig:
+        t = self.terms
+        caps = {
+            group: cap
+            for group, cap in (
+                (BonusGroup.INCOME, t.income_cap),
+                (BonusGroup.INSURANCE, t.insurance_cap),
+                (BonusGroup.INVESTMENT, t.investment_cap),
+            )
+            if cap is not None
+        }
+        return BonusConfig(
+            account_id=account_id,
+            terms=BonusTerms(
+                t.base_rate,
+                t.bonus_from,
+                t.total_cap,
+                caps,
+                tuple(BundleTier(x.from_total, x.discount) for x in t.bundle_tiers),
+                t.bundle_min_policies,
+            ),
+            products=tuple(
+                BonusProduct(
+                    name=p.name.strip(),
+                    group=BonusGroup(p.group),
+                    points=p.points,
+                    annual_cost=p.annual_cost,
+                    cost_if_dropped=p.cost_if_dropped,
+                    always=p.always,
+                    selected=p.selected,
+                    min_premium=p.min_premium,
+                    account_id=p.account_id,
+                    min_balance=p.min_balance,
+                    bundled=p.bundled,
+                    renewal=p.renewal_date,
+                    premiums=tuple(sorted((x.year, x.amount) for x in p.premiums)),
+                )
+                for p in self.products
+            ),
+        )
+
+
+class BonusTermsOut(BonusTermsIn):
+    @classmethod
+    def from_terms(cls, t: BonusTerms) -> "BonusTermsOut":
+        return cls(
+            base_rate=t.base_rate,
+            bonus_from=t.bonus_from,
+            total_cap=t.total_cap,
+            income_cap=t.group_caps.get(BonusGroup.INCOME),
+            insurance_cap=t.group_caps.get(BonusGroup.INSURANCE),
+            investment_cap=t.group_caps.get(BonusGroup.INVESTMENT),
+            bundle_tiers=[
+                BundleTierIn(from_total=x.from_total, discount=x.discount) for x in t.bundle_tiers
+            ],
+            bundle_min_policies=t.bundle_min_policies,
+        )
+
+
+class ProductValueOut(BaseModel):
+    points_added: Decimal
+    """Points it adds to the selection after the caps (0: the cap is already reached)."""
+    value_first_year: Decimal
+    """Dropping it minus keeping it, first year at the bonified rate (positive: worth keeping)."""
+    value_to_end: Decimal
+
+
+class BonusProductOut(BonusProductIn):
+    id: int
+    eligible: bool
+    """Meets its condition today (premium above the minimum, balance at least the minimum)."""
+    value: ProductValueOut | None
+    """What keeping it is worth given the rest of the selection (None if always kept)."""
+
+
+class BonusOutcomeOut(BaseModel):
+    kept: list[int]
+    """Product ids kept."""
+    points: Decimal
+    rate: Decimal
+    payment: Decimal
+    products_monthly: Decimal
+    monthly_total: Decimal
+    """Payment plus what the products cost a month."""
+    interest_to_end: Decimal
+    products_to_end: Decimal
+    """Net of the bundle discount."""
+    discount_to_end: Decimal
+    total_to_end: Decimal
+    first_year_interest: Decimal
+    first_year_products: Decimal
+    first_year_total: Decimal
+    payoff_date: date | None
+
+    @classmethod
+    def from_outcome(cls, o: Outcome, ids: list[int]) -> "BonusOutcomeOut":
+        return cls(
+            kept=[ids[i] for i in o.kept],
+            points=to_rate(o.points),
+            rate=to_rate(o.rate),
+            payment=to_cents(o.payment),
+            products_monthly=to_cents(o.products_monthly),
+            monthly_total=to_cents(o.payment + o.products_monthly),
+            interest_to_end=to_cents(o.interest_to_end),
+            products_to_end=to_cents(o.products_to_end),
+            discount_to_end=to_cents(o.discount_to_end),
+            total_to_end=to_cents(o.total_to_end),
+            first_year_interest=to_cents(o.first_year_interest),
+            first_year_products=to_cents(o.first_year_products),
+            first_year_total=to_cents(o.first_year_total),
+            payoff_date=o.payoff_date,
+        )
+
+
+class BonusLoanOut(BaseModel):
+    balance: Decimal
+    current_rate: Decimal
+    current_payment: Decimal
+    next_payment: date
+    payments_left: int
+    payoff_date: date | None
+
+
+class InsuranceSuggestionOut(BaseModel):
+    name: str
+    last_amount: Decimal
+    last_date: date
+    payments: int
+
+
+class AccountChoiceOut(BaseModel):
+    id: int
+    name: str
+    balance: Decimal
+
+
+class MortgageBonusOut(BaseModel):
+    account_id: int
+    name: str
+    loan: BonusLoanOut | None
+    terms: BonusTermsOut | None
+    """None until the bonus terms are entered."""
+    products: list[BonusProductOut]
+    selection: BonusOutcomeOut | None
+    everything: BonusOutcomeOut | None
+    minimum: BonusOutcomeOut | None
+    """Only the products that are always kept."""
+    cheapest: BonusOutcomeOut | None
+    """Lowest total cost to the end over every combination."""
+    suggestions: list[InsuranceSuggestionOut]
+    accounts: list[AccountChoiceOut]
+    warnings: list[str]
+
+    @classmethod
+    def from_view(cls, v: MortgageBonusView) -> "MortgageBonusOut":
+        config, report = v.config, v.report
+        products = config.products if config else ()
+        ids = [p.id or 0 for p in products]
+        values = {pv.index: pv for pv in report.values} if report else {}
+
+        def out(o: Outcome | None) -> BonusOutcomeOut | None:
+            return None if o is None else BonusOutcomeOut.from_outcome(o, ids)
+
+        return cls(
+            account_id=v.account.id,
+            name=v.account.name,
+            loan=None
+            if v.state is None
+            else BonusLoanOut(
+                balance=to_cents(v.state.balance),
+                current_rate=to_rate(v.state.current_rate),
+                current_payment=to_cents(v.state.current_payment),
+                next_payment=v.state.first_payment,
+                payments_left=v.state.months,
+                payoff_date=v.payoff_date,
+            ),
+            terms=BonusTermsOut.from_terms(config.terms) if config else None,
+            products=[
+                BonusProductOut(
+                    id=ids[i],
+                    name=p.name,
+                    group=p.group.value,
+                    points=p.points,
+                    annual_cost=to_cents(p.annual_cost),
+                    cost_if_dropped=to_cents(p.cost_if_dropped),
+                    always=p.always,
+                    selected=p.selected,
+                    min_premium=_cents(p.min_premium),
+                    account_id=p.account_id,
+                    min_balance=_cents(p.min_balance),
+                    bundled=p.bundled,
+                    renewal_date=p.renewal,
+                    premiums=[PremiumIn(year=y, amount=a) for y, a in p.premiums],
+                    eligible=v.eligible[i],
+                    value=None
+                    if i not in values
+                    else ProductValueOut(
+                        points_added=to_rate(values[i].points_added),
+                        value_first_year=to_cents(values[i].value_first_year),
+                        value_to_end=to_cents(values[i].value_to_end),
+                    ),
+                )
+                for i, p in enumerate(products)
+            ],
+            selection=out(report.selection) if report else None,
+            everything=out(report.everything) if report else None,
+            minimum=out(report.minimum) if report else None,
+            cheapest=out(report.cheapest) if report else None,
+            suggestions=[
+                InsuranceSuggestionOut(
+                    name=s.name,
+                    last_amount=s.last_amount,
+                    last_date=s.last_date,
+                    payments=s.payments,
+                )
+                for s in v.suggestions
+            ],
+            accounts=[
+                AccountChoiceOut(id=a.id, name=a.name, balance=a.balance) for a in v.accounts
+            ],
+            warnings=list(v.warnings),
+        )
+
+
+class BonusLoanChoiceOut(BaseModel):
+    account_id: int
+    name: str
+    kind: str
+    configured: bool

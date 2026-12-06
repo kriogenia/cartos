@@ -48,6 +48,7 @@ def _plan_def(plan: AllocationPlan, ledger: Ledger) -> PlanDefOut:
                 backup_name=None
                 if s.backup_id is None
                 else names.get(s.backup_id, "unknown account"),
+                note=s.note,
             )
             for s in plan.steps
         ],

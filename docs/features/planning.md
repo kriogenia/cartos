@@ -19,15 +19,15 @@ Several plans share the same starting balances and accounts, so their final net 
 - **Cash interest** (`PUT/DELETE /planning/cash-terms/{id}`): rate now, optionally a later rate from a date, optionally a cap ("only the first 25,000 earn interest"). Interest is credited monthly on the balance up to the cap; if the rate changes inside a month the month uses the days-weighted rate (3% to 2.5% on 12 December: 11 days at 3%, 20 days at 2.5%).
 - **Fund returns**: the net annual returns of the Projections page (a fund's own plan or the default).
 - **Loans**: rate, payment and first payment date from the Loans page (inferred from Bluecoins, entered terms, or the estimate for a new loan). A loan that still needs its terms is left out and the page says so.
-- **Plans** (`POST/PUT/DELETE /planning/plans`): a name and the steps; saving rejects steps that cannot work (an extra loan payment into a bank account, a minimum balance without a target, ...). At most 10 plans.
+- **Plans** (`POST/PUT/DELETE /planning/plans`): a name and the steps; saving rejects steps that cannot work (an extra loan payment into a bank account, a minimum balance without a target, ...). At most 10 plans. Each step can carry an optional **note** (up to 200 characters, migration 0008) for why it is there; the simulation ignores it.
 
 ## What it shows (`#/plan`)
 - The surplus form with the committed loan payments and what is left.
 - **Where a euro works hardest today**: the rate of every destination (a loan's rate is a certain saving; cash interest can change; a fund's return is an assumption), including a rate change coming up.
-- The plan editors (steps with move up/down, duplicate, delete, "start from an example").
+- The plan editors (steps with move up/down, duplicate, delete, "start from an example", and a note field under each step's action).
 - A comparison table: final net worth, how far behind the best, gain over keeping the cash, when each loan is repaid, when each minimum balance is reached, interest earned and loan interest paid.
 - A chart of each plan's net worth **minus** keeping the cash, or minus the best plan (net worth itself is dominated by the mortgage, which is the same in every plan, so only the difference tells plans apart).
-- For one plan: cash and loans over time, funds over time, and a table of where the surplus goes each month for the first year.
+- For one plan: cash and loans over time, funds over time, and a table of where the surplus goes each month for the first year (each step's note appears under its column header).
 
 ## Conventions and limits
 - Everything happens at month end: interest and returns on the opening balance, then loan payments, then the steps. A deposit therefore starts earning the following month (the Projections page assumes it earns the month it is made).

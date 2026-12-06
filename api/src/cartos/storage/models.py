@@ -5,7 +5,7 @@ from __future__ import annotations
 from datetime import date
 from decimal import Decimal
 
-from sqlalchemy import Date, ForeignKey, Integer, String, TypeDecorator
+from sqlalchemy import Boolean, Date, ForeignKey, Integer, String, TypeDecorator
 from sqlalchemy.orm import DeclarativeBase, Mapped, mapped_column
 
 
@@ -85,3 +85,55 @@ class AllocationStepRow(Base):
     source_account_id: Mapped[int | None] = mapped_column(Integer, nullable=True)
     start_date: Mapped[date | None] = mapped_column(Date, nullable=True)
     backup_account_id: Mapped[int | None] = mapped_column(Integer, nullable=True)
+    note: Mapped[str | None] = mapped_column(String, nullable=True)
+
+
+class BonusTermsRow(Base):
+    __tablename__ = "bonus_terms"
+
+    account_id: Mapped[int] = mapped_column(primary_key=True)
+    base_rate: Mapped[Decimal] = mapped_column(DecimalText)
+    bonus_from: Mapped[date] = mapped_column(Date)
+    total_cap: Mapped[Decimal] = mapped_column(DecimalText)
+    income_cap: Mapped[Decimal | None] = mapped_column(DecimalText, nullable=True)
+    insurance_cap: Mapped[Decimal | None] = mapped_column(DecimalText, nullable=True)
+    investment_cap: Mapped[Decimal | None] = mapped_column(DecimalText, nullable=True)
+    bundle_min_policies: Mapped[int] = mapped_column(Integer, default=2)
+
+
+class BonusProductRow(Base):
+    __tablename__ = "bonus_products"
+
+    id: Mapped[int] = mapped_column(Integer, primary_key=True, autoincrement=True)
+    loan_account_id: Mapped[int] = mapped_column(ForeignKey("bonus_terms.account_id"))
+    position: Mapped[int] = mapped_column(Integer)
+    name: Mapped[str] = mapped_column(String)
+    bonus_group: Mapped[str] = mapped_column(String)
+    points: Mapped[Decimal] = mapped_column(DecimalText)
+    annual_cost: Mapped[Decimal] = mapped_column(DecimalText)
+    cost_if_dropped: Mapped[Decimal] = mapped_column(DecimalText)
+    always: Mapped[bool] = mapped_column(Boolean)
+    selected: Mapped[bool] = mapped_column(Boolean)
+    min_premium: Mapped[Decimal | None] = mapped_column(DecimalText, nullable=True)
+    account_id: Mapped[int | None] = mapped_column(Integer, nullable=True)
+    min_balance: Mapped[Decimal | None] = mapped_column(DecimalText, nullable=True)
+    bundled: Mapped[bool] = mapped_column(Boolean, default=False)
+    renewal_date: Mapped[date | None] = mapped_column(Date, nullable=True)
+
+
+class BonusBundleTierRow(Base):
+    __tablename__ = "bonus_bundle_tiers"
+
+    id: Mapped[int] = mapped_column(Integer, primary_key=True, autoincrement=True)
+    loan_account_id: Mapped[int] = mapped_column(ForeignKey("bonus_terms.account_id"))
+    from_total: Mapped[Decimal] = mapped_column(DecimalText)
+    discount: Mapped[Decimal] = mapped_column(DecimalText)
+
+
+class BonusPremiumRow(Base):
+    __tablename__ = "bonus_premiums"
+
+    id: Mapped[int] = mapped_column(Integer, primary_key=True, autoincrement=True)
+    product_id: Mapped[int] = mapped_column(ForeignKey("bonus_products.id"))
+    year: Mapped[int] = mapped_column(Integer)
+    amount: Mapped[Decimal] = mapped_column(DecimalText)
